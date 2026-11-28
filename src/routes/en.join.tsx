@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useRef, useEffect } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/lib/supabase";
@@ -36,6 +36,7 @@ function EnglishJoinPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [acceptedGdpr, setAcceptedGdpr] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -57,7 +58,7 @@ function EnglishJoinPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!accepted) return;
+    if (!accepted || !acceptedGdpr) return;
     if (selectedEngagement.length === 0 && !other.trim()) {
       alert("Please select at least one area of involvement or specify under Other.");
       return;
@@ -265,12 +266,15 @@ function EnglishJoinPage() {
                   <input
                     type="checkbox"
                     checked={accepted}
-                    onChange={(e) => setAccepted(e.target.checked)}
+                    onChange={(e) => {
+                      setAccepted(e.target.checked);
+                      setAcceptedGdpr(e.target.checked);
+                    }}
                     required
                     className="mt-0.5 size-4 accent-[#090023]"
                   />
                   <span>
-                    I have read and accept Motbild’s bylaws and consent to Motbild processing the personal data I submit in order to handle my membership application.
+                    Jag har tagit del av och godkänner Motbilds stadgar samt samtycker till att Motbild behandlar de personuppgifter jag lämnar för att kunna handlägga min medlemsansökan.
                   </span>
                 </label>
               </div>
