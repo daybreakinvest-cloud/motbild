@@ -112,7 +112,7 @@ function EnglishJoinPage() {
             Make the truth harder to ignore
           </h1>
           <p className="text-xl sm:text-2xl text-[#F9F8F5] max-w-2xl mx-auto leading-relaxed">
-            Sound arguments change nothing in silence. Real change arises only when a conviction is shared by many.
+            Sound arguments change nothing in silence. Genuine weight arises only when a conviction is borne by many.
           </p>
         </div>
       </section>
@@ -126,9 +126,6 @@ function EnglishJoinPage() {
             administration, or media, your experience and ambitions are vital.
           </p>
           <p>Together, we build stably, credibly, and for the long term.</p>
-          <p className="font-semibold text-[#090023]">
-            Even more important is that you share our faith and accept the bylaws.
-          </p>
         </div>
 
         {submitted ? (
@@ -143,151 +140,174 @@ function EnglishJoinPage() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="bg-white border border-black/10 rounded-2xl p-6 sm:p-8 space-y-6">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#090023] mb-3">
-                Competence, experience, and involvement
+            <div className="space-y-4">
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#090023]">
+                Application for membership
               </h2>
-              <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-2">
-                How would you like to get involved? * (select one or more)
+              <p className="text-base font-serif text-[#090023] leading-relaxed">
+                Please first review and approve the{" "}
+                <Link to="/en/bylaws" className="underline font-semibold text-[#090023] hover:opacity-75">
+                  bylaws
+                </Link>
+                . This is a prerequisite for becoming a member.
+              </p>
+              <label className="flex items-start gap-2.5 text-sm text-[#090023] font-serif cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={accepted}
+                  onChange={(e) => setAccepted(e.target.checked)}
+                  className="mt-1 size-4 accent-[#090023]"
+                />
+                <span>I have read and accept the bylaws of Motbild.</span>
               </label>
+            </div>
 
-              <div ref={dropdownRef} className="relative mb-4">
-                <button
-                  type="button"
-                  onClick={() => setDropdownOpen((prev) => !prev)}
-                  className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-3 text-left text-xs font-sans text-[#090023] flex items-center justify-between gap-3 cursor-pointer hover:border-black/30 focus:border-[#090023] outline-none transition-all"
-                >
-                  <span className={selectedEngagement.length > 0 ? "font-semibold" : "text-[#090023]/70"}>
-                    {selectedEngagement.length > 0
-                      ? selectedEngagement.join(", ")
-                      : "Select one or more options..."}
-                  </span>
-                  <ChevronDown
-                    className={`size-4 shrink-0 text-[#090023] transition-transform ${
-                      dropdownOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
+            {accepted && (
+              <div className="pt-6 border-t border-black/10 space-y-6">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#090023] mb-3">
+                    Competence, experience, and involvement
+                  </h2>
+                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-2">
+                    How would you like to get involved? * (select one or more)
+                  </label>
 
-                {dropdownOpen && (
-                  <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-black/15 rounded-xl shadow-lg p-2 space-y-1 max-h-64 overflow-y-auto z-20">
-                    {ENGAGEMENT_OPTIONS.map((val) => {
-                      const isSelected = selectedEngagement.includes(val);
-                      return (
-                        <button
-                          type="button"
-                          key={val}
-                          onClick={() => toggleEngagement(val)}
-                          className={`w-full px-3 py-2.5 text-left rounded-lg text-xs font-sans flex items-center gap-3 transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-[#090023] text-[#F9F8F5] font-semibold"
-                              : "text-[#090023] hover:bg-[#f3f0ed]"
-                          }`}
-                        >
-                          <span
-                            className={`size-4 rounded border flex items-center justify-center shrink-0 ${
-                              isSelected
-                                ? "bg-[#F9F8F5] border-[#F9F8F5] text-[#090023]"
-                                : "border-black/30 bg-white"
-                            }`}
-                          >
-                            {isSelected && <Check className="size-3" />}
-                          </span>
-                          <span>{val}</span>
-                        </button>
-                      );
-                    })}
+                  <div ref={dropdownRef} className="relative mb-4">
+                    <button
+                      type="button"
+                      onClick={() => setDropdownOpen((prev) => !prev)}
+                      className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-3 text-left text-xs font-sans text-[#090023] flex items-center justify-between gap-3 cursor-pointer hover:border-black/30 focus:border-[#090023] outline-none transition-all"
+                    >
+                      <span className={selectedEngagement.length > 0 ? "font-semibold" : "text-[#090023]/70"}>
+                        {selectedEngagement.length > 0
+                          ? selectedEngagement.join(", ")
+                          : "Select one or more options..."}
+                      </span>
+                      <ChevronDown
+                        className={`size-4 shrink-0 text-[#090023] transition-transform ${
+                          dropdownOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {dropdownOpen && (
+                      <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-black/15 rounded-xl shadow-lg p-2 space-y-1 max-h-64 overflow-y-auto z-20">
+                        {ENGAGEMENT_OPTIONS.map((val) => {
+                          const isSelected = selectedEngagement.includes(val);
+                          return (
+                            <button
+                              type="button"
+                              key={val}
+                              onClick={() => toggleEngagement(val)}
+                              className={`w-full px-3 py-2.5 text-left rounded-lg text-xs font-sans flex items-center gap-3 transition-colors cursor-pointer ${
+                                isSelected
+                                  ? "bg-[#090023] text-[#F9F8F5] font-semibold"
+                                  : "text-[#090023] hover:bg-[#f3f0ed]"
+                              }`}
+                            >
+                              <span
+                                className={`size-4 rounded border flex items-center justify-center shrink-0 ${
+                                  isSelected
+                                    ? "bg-[#F9F8F5] border-[#F9F8F5] text-[#090023]"
+                                    : "border-black/30 bg-white"
+                                }`}
+                              >
+                                {isSelected && <Check className="size-3" />}
+                              </span>
+                              <span>{val}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
 
-              <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">
-                Other
-              </label>
-              <input
-                type="text"
-                value={other}
-                onChange={(e) => setOther(e.target.value)}
-                className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]"
-                placeholder="Other competence..."
-              />
-            </div>
-
-            <div className="pt-4 border-t border-black/10">
-              <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#090023] mb-4">
-                Personal details
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">First name *</label>
-                  <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Last name *</label>
-                  <input required value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Address *</label>
-                  <input required value={address} onChange={(e) => setAddress(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">City *</label>
-                  <input required value={city} onChange={(e) => setCity(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Postal code *</label>
-                  <input required value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Municipality *</label>
-                  <input required value={municipality} onChange={(e) => setMunicipality(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Email *</label>
-                  <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-                <div>
-                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Phone *</label>
-                  <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <label className="flex items-start gap-2.5 text-xs text-[#090023] font-serif cursor-pointer">
+                  <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">
+                    Other
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={accepted}
-                    onChange={(e) => {
-                      setAccepted(e.target.checked);
-                      setAcceptedGdpr(e.target.checked);
-                    }}
-                    required
-                    className="mt-0.5 size-4 accent-[#090023]"
+                    type="text"
+                    value={other}
+                    onChange={(e) => setOther(e.target.value)}
+                    className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]"
+                    placeholder="Other competence..."
                   />
-                  <span>
-                    Jag har tagit del av och godkänner Motbilds stadgar samt samtycker till att Motbild behandlar de personuppgifter jag lämnar för att kunna handlägga min medlemsansökan.
-                  </span>
-                </label>
-              </div>
+                </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full mt-6 h-12 bg-[#090023] hover:bg-black text-[#F9F8F5] rounded-xl font-sans font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
-              >
-                <Send className="size-4 text-[#F9F8F5]" />
-                {loading ? "Submitting application..." : "Submit application"}
-              </button>
-            </div>
+                <div className="pt-4 border-t border-black/10">
+                  <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#090023] mb-4">
+                    Personal details
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">First name *</label>
+                      <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Last name *</label>
+                      <input required value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Address *</label>
+                      <input required value={address} onChange={(e) => setAddress(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">City *</label>
+                      <input required value={city} onChange={(e) => setCity(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Postal code *</label>
+                      <input required value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Municipality *</label>
+                      <input required value={municipality} onChange={(e) => setMunicipality(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Email *</label>
+                      <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">Phone *</label>
+                      <input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2 text-xs text-[#090023] font-serif outline-none focus:border-[#090023]" />
+                    </div>
+                  </div>
+
+                  <div className="pt-2">
+                    <label className="flex items-start gap-2.5 text-xs text-[#090023] font-serif cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={acceptedGdpr}
+                        onChange={(e) => setAcceptedGdpr(e.target.checked)}
+                        required
+                        className="mt-0.5 size-4 accent-[#090023]"
+                      />
+                      <span>
+                        I consent to Motbild processing the personal data I provide in order to process my membership application.
+                      </span>
+                    </label>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full mt-6 h-12 bg-[#090023] hover:bg-black text-[#F9F8F5] rounded-xl font-sans font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <Send className="size-4 text-[#F9F8F5]" />
+                    {loading ? "Submitting application..." : "Submit application"}
+                  </button>
+                </div>
+              </div>
+            )}
           </form>
         )}
       </section>
