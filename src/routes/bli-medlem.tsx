@@ -120,7 +120,6 @@ function BliMedlemPage() {
           </p>
           <p>Tillsammans bygger vi stabilt, trovärdigt och långsiktigt.</p>
           <p className="font-semibold text-[#090023]">
-            Viktigare ändå är att du delar vår tro och accepterar stadgarna.
           </p>
         </div>
 
@@ -134,7 +133,32 @@ function BliMedlemPage() {
               Vi har tagit emot dina uppgifter och återkommer till dig inom kort.
             </p>
           </div>
+      
         ) : (
+      <div className="space-y-4">
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#090023]">
+                Ansökan om medlemskap
+              </h2>
+              <p className="text-base font-serif text-[#090023] leading-relaxed">
+                Godkänn först{" "}
+                <Link to="/stadgar" className="underline font-semibold text-[#090023] hover:opacity-75">
+                  stadgarna
+                </Link>
+                . Det är en förutsättning för att bli medlem.
+              </p>
+              <label className="flex items-start gap-2.5 text-sm text-[#090023] font-serif cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={godkant}
+                  onChange={(e) => setGodkant(e.target.checked)}
+                  className="mt-1 size-4 accent-[#090023]"
+                />
+                <span>Jag har tagit del av och godkänner Motbilds stadgar.</span>
+              </label>
+            </div>
+
+            {godkant && (
+              <div className="pt-6 border-t border-black/10 space-y-6">
           <form onSubmit={handleSubmit} className="bg-white border border-black/10 rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold font-serif text-[#090023] mb-3">
@@ -278,6 +302,8 @@ function BliMedlemPage() {
                 {laddar ? "Skickar ansökan..." : "Skicka ansökan"}
               </button>
             </div>
+            </div>
+            )}
           </form>
         )}
       </section>
