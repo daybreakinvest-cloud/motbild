@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useRef, useEffect } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/lib/supabase";
@@ -36,6 +36,7 @@ function BliMedlemPage() {
   const [epost, setEpost] = useState("");
   const [telefon, setTelefon] = useState("");
   const [godkant, setGodkant] = useState(false);
+  const [godkantGdpr, setGodkantGdpr] = useState(false);
   const [skickat, setSkickat] = useState(false);
   const [laddar, setLaddar] = useState(false);
 
@@ -57,7 +58,7 @@ function BliMedlemPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!godkant) return;
+  if (!godkant || !godkantGdpr) return;
     if (valdaEngagemang.length === 0 && !annat.trim()) {
       alert("Välj minst ett område under engagemang eller fyll i fältet Annat.");
       return;
