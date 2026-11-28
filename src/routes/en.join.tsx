@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/lib/supabase";
-import { CheckCircle2, Send } from "lucide-react";
+import { CheckCircle2, Send, ChevronDown, Check } from "lucide-react";
 
 export const Route = createFileRoute("/en/join")({
   component: EnglishJoinPage,
@@ -13,12 +13,19 @@ const ENGAGEMENT_OPTIONS = [
   "Debate & Apologetics",
   "Research & Writing",
   "Media & Podcast/Video",
+  "Marketing",
+  "Events & Organizing",
+  "Tech & Web",
+  "Languages & Translation",
   "Administration & Coordination",
   "Service & Practical Support",
 ];
 
 function EnglishJoinPage() {
   const [selectedEngagement, setSelectedEngagement] = useState<string[]>([]);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const [other, setOther] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -32,6 +39,16 @@ function EnglishJoinPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   function toggleEngagement(item: string) {
     setSelectedEngagement((prev) =>
       prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
@@ -41,6 +58,10 @@ function EnglishJoinPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!accepted) return;
+    if (selectedEngagement.length === 0 && !other.trim()) {
+      alert("Please select at least one area of involvement or specify under Other.");
+      return;
+    }
     setLoading(true);
 
     const { error } = await supabase.from("medlemmar").insert({
@@ -126,23 +147,57 @@ function EnglishJoinPage() {
                 Competence, experience, and involvement
               </h2>
               <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-2">
-                How would you like to get involved? *
+                How would you like to get involved? * (select one or more)
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
-                {ENGAGEMENT_OPTIONS.map((option) => (
-                  <button
-                    type="button"
-                    key={option}
-                    onClick={() => toggleEngagement(option)}
-                    className={`p-3 text-left rounded-xl text-xs font-sans font-semibold border transition-all cursor-pointer ${
-                      selectedEngagement.includes(option)
-                        ? "bg-[#090023] text-[#F9F8F5] border-[#090023]"
-                        : "bg-[#f3f0ed] text-[#090023] border-black/10 hover:border-black/30"
+
+              <div ref={dropdownRef} className="relative mb-4">
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-3 text-left text-xs font-sans text-[#090023] flex items-center justify-between gap-3 cursor-pointer hover:border-black/30 focus:border-[#090023] outline-none transition-all"
+                >
+                  <span className={selectedEngagement.length > 0 ? "font-semibold" : "text-[#090023]/70"}>
+                    {selectedEngagement.length > 0
+                      ? selectedEngagement.join(", ")
+                      : "Select one or more options..."}
+                  </span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 text-[#090023] transition-transform ${
+                      dropdownOpen ? "rotate-180" : ""
                     }`}
-                  >
-                    {option}
-                  </button>
-                ))}
+                  />
+                </button>
+
+                {dropdownOpen && (
+                  <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-black/15 rounded-xl shadow-lg p-2 space-y-1 max-h-64 overflow-y-auto z-20">
+                    {ENGAGEMENT_OPTIONS.map((val) => {
+                      const isSelected = selectedEngagement.includes(val);
+                      return (
+                        <button
+                          type="button"
+                          key={val}
+                          onClick={() => toggleEngagement(val)}
+                          className={`w-full px-3 py-2.5 text-left rounded-lg text-xs font-sans flex items-center gap-3 transition-colors cursor-pointer ${
+                            isSelected
+                              ? "bg-[#090023] text-[#F9F8F5] font-semibold"
+                              : "text-[#090023] hover:bg-[#f3f0ed]"
+                          }`}
+                        >
+                          <span
+                            className={`size-4 rounded border flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? "bg-[#F9F8F5] border-[#F9F8F5] text-[#090023]"
+                                : "border-black/30 bg-white"
+                            }`}
+                          >
+                            {isSelected && <Check className="size-3" />}
+                          </span>
+                          <span>{val}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">
