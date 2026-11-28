@@ -60,7 +60,7 @@ function EnglishJoinPage() {
     e.preventDefault();
     if (!accepted || !acceptedGdpr) return;
     if (selectedEngagement.length === 0 && !other.trim()) {
-      alert("Please select at least one area of involvement or specify under Other.");
+      alert("Please select at least one area under involvement or complete the Other field.");
       return;
     }
     setLoading(true);
@@ -120,12 +120,9 @@ function EnglishJoinPage() {
       {/* 2. CONTENT & FORM */}
       <section className="py-16 md:py-20 px-6 max-w-3xl mx-auto">
         <div className="bg-white border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 mb-8 text-base text-[#090023] font-serif leading-relaxed">
-          <p>Motbild is built by people.</p>
           <p>
-            Whether your service lies within education, research, debate, practical service,
-            administration, or media, your experience and ambitions are vital.
+            Motbild is built by people. Regardless of which area your service lies within, your experience, your contribution, and your ambitions are essential. Together, we build solidly, credibly, and for the long term.
           </p>
-          <p>Together, we build stably, credibly, and for the long term.</p>
         </div>
 
         {submitted ? (
@@ -145,7 +142,7 @@ function EnglishJoinPage() {
                 Application for membership
               </h2>
               <p className="text-base font-serif text-[#090023] leading-relaxed">
-                Please first review and approve the{" "}
+                Please first review and accept the{" "}
                 <Link to="/en/bylaws" className="underline font-semibold text-[#090023] hover:opacity-75">
                   bylaws
                 </Link>
