@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/lib/supabase";
-import { CheckCircle2, Send } from "lucide-react";
+import { CheckCircle2, Send, ChevronDown, Check } from "lucide-react";
 
 export const Route = createFileRoute("/bli-medlem")({
   component: BliMedlemPage,
@@ -13,12 +13,19 @@ const ENGAGEMANG_VAL = [
   "Debatt & Apologetik",
   "Forskning & Skrivande",
   "Media & Podd/Video",
+  "Marknadsföring",
+  "Event & Arrangemang",
+  "Teknik & Webb",
+  "Språk & Översättning",
   "Administration & Samordning",
   "Service & Praktiskt stöd",
 ];
 
 function BliMedlemPage() {
   const [valdaEngagemang, setValdaEngagemang] = useState<string[]>([]);
+  const [dropdownOppen, setDropdownOppen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const [annat, setAnnat] = useState("");
   const [fornamn, setFornamn] = useState("");
   const [efternamn, setEfternamn] = useState("");
@@ -32,6 +39,16 @@ function BliMedlemPage() {
   const [skickat, setSkickat] = useState(false);
   const [laddar, setLaddar] = useState(false);
 
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOppen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   function togglaEngagemang(item: string) {
     setValdaEngagemang((prev) =>
       prev.includes(item) ? prev.filter((i) => i !== item) : [...prev, item]
@@ -41,6 +58,10 @@ function BliMedlemPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!godkant) return;
+    if (valdaEngagemang.length === 0 && !annat.trim()) {
+      alert("Välj minst ett område under engagemang eller fyll i fältet Annat.");
+      return;
+    }
     setLaddar(true);
 
     const { error } = await supabase.from("medlemmar").insert({
@@ -119,23 +140,57 @@ function BliMedlemPage() {
                 Kompetens, erfarenhet och engagemang
               </h2>
               <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-2">
-                Hur vill du engagera dig? *
+                Hur vill du engagera dig? * (välj ett eller flera)
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
-                {ENGAGEMANG_VAL.map((val) => (
-                  <button
-                    type="button"
-                    key={val}
-                    onClick={() => togglaEngagemang(val)}
-                    className={`p-3 text-left rounded-xl text-xs font-sans font-semibold border transition-all cursor-pointer ${
-                      valdaEngagemang.includes(val)
-                        ? "bg-[#090023] text-[#F9F8F5] border-[#090023]"
-                        : "bg-[#f3f0ed] text-[#090023] border-black/10 hover:border-black/30"
+
+              <div ref={dropdownRef} className="relative mb-4">
+                <button
+                  type="button"
+                  onClick={() => setDropdownOppen((prev) => !prev)}
+                  className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-3 text-left text-xs font-sans text-[#090023] flex items-center justify-between gap-3 cursor-pointer hover:border-black/30 focus:border-[#090023] outline-none transition-all"
+                >
+                  <span className={valdaEngagemang.length > 0 ? "font-semibold" : "text-[#090023]/70"}>
+                    {valdaEngagemang.length > 0
+                      ? valdaEngagemang.join(", ")
+                      : "Välj ett eller flera alternativ..."}
+                  </span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 text-[#090023] transition-transform ${
+                      dropdownOppen ? "rotate-180" : ""
                     }`}
-                  >
-                    {val}
-                  </button>
-                ))}
+                  />
+                </button>
+
+                {dropdownOppen && (
+                  <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-black/15 rounded-xl shadow-lg p-2 space-y-1 max-h-64 overflow-y-auto z-20">
+                    {ENGAGEMANG_VAL.map((val) => {
+                      const vald = valdaEngagemang.includes(val);
+                      return (
+                        <button
+                          type="button"
+                          key={val}
+                          onClick={() => togglaEngagemang(val)}
+                          className={`w-full px-3 py-2.5 text-left rounded-lg text-xs font-sans flex items-center gap-3 transition-colors cursor-pointer ${
+                            vald
+                              ? "bg-[#090023] text-[#F9F8F5] font-semibold"
+                              : "text-[#090023] hover:bg-[#f3f0ed]"
+                          }`}
+                        >
+                          <span
+                            className={`size-4 rounded border flex items-center justify-center shrink-0 ${
+                              vald
+                                ? "bg-[#F9F8F5] border-[#F9F8F5] text-[#090023]"
+                                : "border-black/30 bg-white"
+                            }`}
+                          >
+                            {vald && <Check className="size-3" />}
+                          </span>
+                          <span>{val}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <label className="block text-xs font-sans font-semibold uppercase tracking-wider text-[#090023] mb-1">
