@@ -113,12 +113,7 @@ function BliMedlemPage() {
       {/* 2. INNEHÅLL & FORMULÄR */}
       <section className="py-16 md:py-20 px-6 max-w-3xl mx-auto">
         <div className="bg-white border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 mb-8 text-base text-[#090023] font-serif leading-relaxed">
-          <p>Motbild byggs av människor.</p>
-          <p>
-            Oavsett om din tjänst ligger inom utbildning, forskning, debatt, service,
-            administration eller media är din erfarenhet och dina ambitioner viktiga.
-          </p>
-          <p>Tillsammans bygger vi stabilt, trovärdigt och långsiktigt.</p>
+          <p>Motbild byggs av människor. Oavsett inom vilket område din tjänst ligger, är din erfarenhet, din insats och dina ambitioner viktiga. Tillsammans bygger vi stabilt, trovärdigt och långsiktigt.</p>
         </div>
 
         {skickat ? (
