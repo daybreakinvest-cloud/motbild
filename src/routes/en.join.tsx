@@ -117,7 +117,7 @@ function EnglishJoinPage() {
         </div>
       </section>
 
-      {/* 2. CONTENT & FORM */}
+      {/* 2. INNEHÅLL & FORMULÄR */}
       <section className="py-16 md:py-20 px-6 max-w-3xl mx-auto">
         <div className="bg-white border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 mb-8 text-base text-[#090023] font-serif leading-relaxed">
           <p>
@@ -129,7 +129,7 @@ function EnglishJoinPage() {
           <div className="bg-[#f3f0ed] border border-black/10 rounded-2xl p-8 text-center space-y-3 font-sans">
             <CheckCircle2 className="size-12 text-emerald-700 mx-auto" />
             <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#090023]">
-              Thank you for your membership application!
+              Thank you for your application!
             </h3>
             <p className="text-base font-serif text-[#090023] leading-relaxed">
               We have received your details and will get back to you shortly.
@@ -289,7 +289,7 @@ function EnglishJoinPage() {
                         className="mt-0.5 size-4 accent-[#090023]"
                       />
                       <span>
-                        I consent to Motbild processing the personal data I provide in order to process my membership application.
+                        I consent to Motbild processing the personal data I provide in order to administer my membership application.
                       </span>
                     </label>
                   </div>
