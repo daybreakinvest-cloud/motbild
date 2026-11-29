@@ -1,0 +1,209 @@
+import { createClient } from "@supabase/supabase-js";
+import { createHmac, timingSafeEqual } from "crypto";
+
+function renderHtml(title: string, message: string) {
+  return `<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title} – Motbild</title>
+</head>
+<body style="margin:0;background:#F9F8F5;color:#090023;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;">
+  <div style="background:#fff;border:1px solid rgba(0,0,0,0.1);border-radius:20px;max-width:480px;width:100%;padding:36px;text-align:center;">
+    <h1 style="margin:0 0 12px;font-size:26px;">${title}</h1>
+    <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">${message}</p>
+    <a href="https://motbild.se/bli-medlem" style="display:inline-block;background:#090023;color:#F9F8F5;text-decoration:none;padding:12px 24px;border-radius:12px;font-family:sans-serif;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">Tillbaka till Motbild</a>
+  </div>
+</body>
+</html>`;
+}
+
+export default async function handler(req: any, res: any) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const supabaseUrl =
+    process.env.VITE_SUPABASE_URL || "https://mcglpgfmyqscmemeszgd.supabase.co";
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!apiKey || !serviceKey) {
+    return res.status(500).json({ error: "Serverkonfiguration saknas." });
+  }
+
+  const supabase = createClient(supabaseUrl, serviceKey);
+
+  // 1. BEKRÄFTA ÄNDRING VIA KLICK PÅ LÄNK I MEJL
+  if (req.method === "GET") {
+    try {
+      const rawToken = String(req.query?.token || "");
+      const parts = rawToken.split(".");
+      if (parts.length !== 2) {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        return res.status(400).send(renderHtml("Ogiltig länk", "Bekräftelselänken är ogiltig."));
+      }
+
+      const [payload, sig] = parts;
+      const expectedSig = createHmac("sha256", serviceKey).update(payload).digest("base64url");
+      const sigBuf = Buffer.from(sig);
+      const expBuf = Buffer.from(expectedSig);
+
+      if (sigBuf.length !== expBuf.length || !timingSafeEqual(sigBuf, expBuf)) {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        return res.status(400).send(renderHtml("Ogiltig länk", "Länken kunde inte verifieras."));
+      }
+
+      const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+      if (!parsed.exp || Date.now() > parsed.exp) {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        return res
+          .status(400)
+          .send(
+            renderHtml(
+              "Länken har gått ut",
+              "Bekräftelselänken gäller i 24 timmar. Fyll i ändringen igen på motbild.se/bli-medlem."
+            )
+          );
+      }
+
+      const { error: updateError } = await supabase
+        .from("medlemmar")
+        .update({
+          engagemang: parsed.engagemang,
+          annat_engagemang: parsed.annat,
+        })
+        .eq("id", parsed.id);
+
+      if (updateError) {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        return res.status(500).send(renderHtml("Ett fel uppstod", "Kunde inte uppdatera medlemskapet."));
+      }
+
+      await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sender: { name: "Motbild System", email: "support@motbild.se" },
+          to: [{ email: "support@motbild.se", name: "Motbild Admin" }],
+          subject: `🔄 Medlemskap uppdaterat: ${parsed.fornamn} ${parsed.efternamn}`,
+          htmlContent: `
+            <div style="font-family: sans-serif; color: #090023;">
+              <h3>En medlem har uppdaterat sin status</h3>
+              <p><strong>Namn:</strong> ${parsed.fornamn} ${parsed.efternamn}</p>
+              <p><strong>E-post:</strong> ${parsed.epost}</p>
+              <p><strong>Ny status / engagemang:</strong> ${(parsed.engagemang || []).join(", ")}</p>
+              ${parsed.annat ? `<p><strong>Annat:</strong> ${parsed.annat}</p>` : ""}
+            </div>
+          `,
+        }),
+      });
+
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res
+        .status(200)
+        .send(
+          renderHtml(
+            "Ditt medlemskap är uppdaterat",
+            "Tack! Dina uppgifter och din medlemsstatus har nu ändrats."
+          )
+        );
+    } catch {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.status(400).send(renderHtml("Ogiltig länk", "Något gick fel med bekräftelselänken."));
+    }
+  }
+
+  // 2. SKICKA BEKRÄFTELSELÄNK VID FÖRFRÅGAN OM ÄNDRING
+  if (req.method === "POST") {
+    try {
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const { epost, medlemstyp, engagemang, annat, website } = body;
+
+      // Bot-skydd (honeypot)
+      if (website) {
+        return res.status(200).json({ success: true });
+      }
+
+      const cleanEmail = String(epost || "").trim().toLowerCase();
+      if (!cleanEmail || (medlemstyp !== "aktiv" && medlemstyp !== "passiv")) {
+        return res.status(400).json({ error: "Fyll i e-post och välj medlemstyp." });
+      }
+
+      const cleanAreas = Array.isArray(engagemang) ? engagemang.filter(Boolean) : [];
+      const cleanAnnat = String(annat || "").trim();
+
+      if (medlemstyp === "aktiv" && cleanAreas.length === 0 && !cleanAnnat) {
+        return res.status(400).json({ error: "Välj minst ett tjänsteområde eller fyll i Annat." });
+      }
+
+      const { data: member, error: lookupError } = await supabase
+        .from("medlemmar")
+        .select("id, fornamn, efternamn, epost")
+        .ilike("epost", cleanEmail)
+        .limit(1)
+        .maybeSingle();
+
+      if (lookupError) {
+        return res.status(500).json({ error: "Kunde inte söka i medlemsregistret." });
+      }
+
+      if (!member) {
+        return res
+          .status(404)
+          .json({ error: "Ingen ansökan hittades med den e-postadressen." });
+      }
+
+      const finalEngagemang =
+        medlemstyp === "aktiv" ? ["Aktiv medlem", ...cleanAreas] : ["Passiv medlem"];
+      const finalAnnat = medlemstyp === "aktiv" ? cleanAnnat : "";
+
+      const payload = Buffer.from(
+        JSON.stringify({
+          id: member.id,
+          epost: member.epost,
+          fornamn: member.fornamn,
+          efternamn: member.efternamn,
+          medlemstyp,
+          engagemang: finalEngagemang,
+          annat: finalAnnat,
+          exp: Date.now() + 24 * 60 * 60 * 1000,
+        })
+      ).toString("base64url");
+
+      const sig = createHmac("sha256", serviceKey).update(payload).digest("base64url");
+      const token = `${payload}.${sig}`;
+      const confirmUrl = `https://motbild.se/api/upgrade-membership?token=${encodeURIComponent(token)}`;
+
+      await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sender: { name: "Motbild", email: "support@motbild.se" },
+          to: [{ email: member.epost, name: `${member.fornamn} ${member.efternamn}` }],
+          subject: "Bekräfta ändring av ditt medlemskap – Motbild",
+          htmlContent: `
+            <div style="font-family: serif; color: #090023; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+              <h2 style="color: #090023;">Hej ${member.fornamn}!</h2>
+              <p>Vi har tagit emot en begäran om att ändra ditt medlemskap till: <strong>${finalEngagemang.join(", ")}</strong>.</p>
+              <p>Klicka på knappen nedan för att bekräfta ändringen:</p>
+              <p style="margin: 24px 0;">
+                <a href="${confirmUrl}" style="display:inline-block;background:#090023;color:#F9F8F5;text-decoration:none;padding:12px 24px;border-radius:10px;font-family:sans-serif;font-size:13px;font-weight:bold;">Bekräfta ändring</a>
+              </p>
+              <p style="font-size: 13px; color: #555;">Om du inte har begärt denna ändring kan du bortse från detta mejl.</p>
+            </div>
+          `,
+        }),
+      });
+
+      return res.status(200).json({ success: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  }
+
+  return res.status(405).json({ error: "Endast GET och POST är tillåtna." });
+}
