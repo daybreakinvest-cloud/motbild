@@ -120,7 +120,7 @@ function BliMedlemPage() {
           <div className="bg-[#f3f0ed] border border-black/10 rounded-2xl p-8 text-center space-y-3 font-sans">
             <CheckCircle2 className="size-12 text-emerald-700 mx-auto" />
             <h3 className="text-xl sm:text-2xl font-bold font-serif text-[#090023]">
-              Tack för din medlemsansökan!
+              Tack för din ansökan!
             </h3>
             <p className="text-base font-serif text-[#090023] leading-relaxed">
               Vi har tagit emot dina uppgifter och återkommer till dig inom kort.
