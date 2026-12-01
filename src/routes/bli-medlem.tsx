@@ -213,6 +213,7 @@ function BliMedlemPage() {
   return (
     <SiteLayout>
       {/* 1. HERO SECTION */}
+      {!skickat && (
       <section className="bg-[#090023] text-[#F9F8F5] py-20 md:py-24 px-6 border-b border-white/10 font-serif text-center">
         <div className="max-w-4xl mx-auto space-y-5">
           <h1 className="text-4xl sm:text-4xl md:text-5xl font-bold leading-tight text-[#F9F8F5]">
@@ -223,7 +224,7 @@ function BliMedlemPage() {
           </p>
         </div>
       </section>
-
+)}
       {/* 2. INNEHÅLL & FORMULÄR */}
       <section className="py-16 md:py-20 px-6 max-w-3xl mx-auto">
         {!skickat && (
@@ -236,8 +237,8 @@ function BliMedlemPage() {
               </p>
             </div>
 
-            <div className="bg-[#f3f0ed] border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 text-base text-[#090023] font-serif leading-relaxed">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#090023]">Förutsättningar</h2>
+            <div className="bg-[#B9B0A5] border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 text-base text-[#F9F8F5] font-serif leading-relaxed">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#F9F8F5]">Förutsättningar</h2>
               <p>
                 För att bli medlem i Föreningen Motbild behöver du dela vår tro och godkänna
                 föreningens{" "}
