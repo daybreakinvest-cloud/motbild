@@ -237,8 +237,8 @@ function BliMedlemPage() {
               </p>
             </div>
 
-            <div className="bg-[#B9B0A5] border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 text-base text-[#F9F8F5] font-serif leading-relaxed">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F9F8F5]">Förutsättningar</h2>
+            <div className="bg-[#FFFFFF] border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 text-base text-[#090023] font-serif leading-relaxed">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#090023]">Förutsättningar</h2>
               <p>
                 För att bli medlem i Föreningen Motbild behöver du dela vår tro och godkänna
                 föreningens{" "}
