@@ -213,16 +213,18 @@ function EnglishJoinPage() {
   return (
     <SiteLayout>
       {/* 1. HERO SECTION */}
-      <section className="bg-[#090023] text-[#F9F8F5] py-20 md:py-24 px-6 border-b border-white/10 font-serif text-center">
-        <div className="max-w-4xl mx-auto space-y-5">
-          <h1 className="text-4xl sm:text-4xl md:text-5xl font-bold leading-tight text-[#F9F8F5]">
-            Make the truth harder to ignore
-          </h1>
-          <p className="text-xl sm:text-2xl text-[#F9F8F5] max-w-2xl mx-auto leading-relaxed">
-            Sound arguments change nothing in silence. Genuine weight arises only when a conviction is borne by many.
-          </p>
-        </div>
-      </section>
+      {!submitted && (
+        <section className="bg-[#090023] text-[#F9F8F5] py-20 md:py-24 px-6 border-b border-white/10 font-serif text-center">
+          <div className="max-w-4xl mx-auto space-y-5">
+            <h1 className="text-4xl sm:text-4xl md:text-5xl font-bold leading-tight text-[#F9F8F5]">
+              Make the truth harder to ignore
+            </h1>
+            <p className="text-xl sm:text-2xl text-[#F9F8F5] max-w-2xl mx-auto leading-relaxed">
+              Sound arguments change nothing in silence. Genuine weight arises only when a conviction is borne by many.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* 2. CONTENT & FORM */}
       <section className="py-16 md:py-20 px-6 max-w-3xl mx-auto">
@@ -236,11 +238,11 @@ function EnglishJoinPage() {
               </p>
             </div>
 
-            <div className="bg-[#f3f0ed] border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 text-base text-[#090023] font-serif leading-relaxed">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#090023]">Prerequisites</h2>
+            <div className="bg-[#B9B0A5] border border-black/10 rounded-2xl p-6 sm:p-8 space-y-4 text-base text-[#F9F8F5] font-serif leading-relaxed">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#F9F8F5]">Prerequisites</h2>
               <p>
-                To become a member of Motbild, you must share our faith and agree to the
-                association’s{" "}
+                To become a member of the Motbild Association, you must share our faith and agree to
+                the association’s{" "}
                 <Link
                   to="/en/bylaws"
                   className="underline font-semibold text-[#090023] hover:opacity-75"
@@ -251,12 +253,12 @@ function EnglishJoinPage() {
               </p>
               <p>
                 <strong>Active membership</strong> is for those who wish to contribute practically—when
-                selected in the form, the various areas of service in which you can contribute will appear.{" "}
-                <strong>Passive membership</strong> is for those who wish to endorse and stand behind our
-                work without practical commitments—selecting passive hides the service areas.
+                you select this in the form, the various areas of service in which you can contribute will appear.{" "}
+                <strong>Passive membership</strong> is for those who wish to support the work without
+                practical commitments—selecting passive hides the service areas.
               </p>
               <p>
-                You can upgrade from passive to active membership or change your preferences at any time.{" "}
+                You can upgrade from passive to active membership or modify your choices at any time.{" "}
                 <button
                   type="button"
                   onClick={openUpgradeModal}
