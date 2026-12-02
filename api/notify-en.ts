@@ -8,7 +8,8 @@ export default async function handler(req: any, res: any) {
     return res.status(500).json({ error: 'Brevo API key missing' });
   }
 
-  const { typ, data } = req.body;
+  const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+  const { typ, data } = body || {};
 
   try {
     // 1. MEMBERSHIP APPLICATION (ENGLISH)
