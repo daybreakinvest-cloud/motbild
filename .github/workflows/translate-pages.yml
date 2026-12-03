@@ -14,6 +14,7 @@ on:
       - "src/routes/stadgar.tsx"
       - "src/routes/integritetspolicy.tsx"
       - "src/routes/cookiepolicy.tsx"
+      - "src/routes/studion.index.tsx"
 
 permissions:
   contents: write
@@ -37,7 +38,7 @@ jobs:
         id: changed
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            FILES="src/routes/index.tsx src/routes/om-oss.tsx src/routes/debatt.tsx src/routes/medarrangor.tsx src/routes/bli-medlem.tsx src/routes/stadgar.tsx src/routes/integritetspolicy.tsx src/routes/cookiepolicy.tsx"
+            FILES="src/routes/index.tsx src/routes/om-oss.tsx src/routes/debatt.tsx src/routes/medarrangor.tsx src/routes/bli-medlem.tsx src/routes/stadgar.tsx src/routes/integritetspolicy.tsx src/routes/cookiepolicy.tsx src/routes/studion.index.tsx"
           else
             FILES=$(git diff --name-only HEAD~1 HEAD -- \
               src/routes/index.tsx \
@@ -47,7 +48,8 @@ jobs:
               src/routes/bli-medlem.tsx \
               src/routes/stadgar.tsx \
               src/routes/integritetspolicy.tsx \
-              src/routes/cookiepolicy.tsx | tr '\n' ' ')
+              src/routes/cookiepolicy.tsx \
+              src/routes/studion.index.tsx | tr '\n' ' ')
           fi
           echo "files=$FILES" >> "$GITHUB_OUTPUT"
 
@@ -69,6 +71,7 @@ jobs:
             "src/routes/stadgar.tsx": "src/routes/en.bylaws.tsx",
             "src/routes/integritetspolicy.tsx": "src/routes/en.privacy-policy.tsx",
             "src/routes/cookiepolicy.tsx": "src/routes/en.cookie-policy.tsx",
+            "src/routes/studion.index.tsx": "src/routes/en.studio.index.tsx",
           };
 
           const SYSTEM_PROMPT = `You are an elite academic translator and React/TypeScript developer.
@@ -77,7 +80,7 @@ jobs:
           Strict rules:
           1. Preserve Biblical Unitarian theological precision faithfully (e.g., "the Father, the only true God", "non-pre-existent", "Motbild – Biblical Unitarian Network").
           2. Preserve sentence case on all headings (only the first word and proper nouns capitalized—never Title Case or ALL CAPS unless the Swedish original is a small pill badge/button label).
-          3. Keep the English file's exact createFileRoute("/en/...") path, component name, "/en/..." <Link> targets, "/api/notify-en" endpoints, Supabase table/column names (like "medlemmar", "medarrangorer"), and Tailwind classes intact.
+          3. Keep the English file's exact createFileRoute("/en/...") path, component name, "/en/..." <Link> targets, Stripe donation links on English pages (never replace Stripe with Swish), "/api/notify-en" endpoints, Supabase table/column names (like "medlemmar", "medarrangorer"), and Tailwind classes intact.
           4. Sync any new text size classes or structural adjustments from the Swedish file to the English file.
           5. Output ONLY valid raw TypeScript/TSX code for the complete updated English file. Do NOT wrap output in markdown code fences.`;
 
