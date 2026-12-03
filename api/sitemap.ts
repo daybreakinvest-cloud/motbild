@@ -5,6 +5,7 @@ const BASE_URL = "https://motbild.se";
 const STATIC_PAIRS = [
   { sv: "/", en: "/en", priority: "1.0" },
   { sv: "/artiklar", en: "/en/articles", priority: "0.9" },
+  { sv: "/studion", en: "/en/studio", priority: "0.9" },
   { sv: "/om-oss", en: "/en/about", priority: "0.8" },
   { sv: "/debatt", en: "/en/debate", priority: "0.8" },
   { sv: "/medarrangor", en: "/en/co-host", priority: "0.8" },
