@@ -7,6 +7,7 @@ const BASE_URL = "https://www.motbild.se";
 const SV_TO_EN: Record<string, string> = {
   "/": "/en",
   "/artiklar": "/en/articles",
+  "/studion": "/en/studio",
   "/om-oss": "/en/about",
   "/debatt": "/en/debate",
   "/medarrangor": "/en/co-host",
@@ -40,6 +41,16 @@ const PAGE_SEO: Record<string, { title: string; description: string }> = {
     title: "Articles | Motbild",
     description:
       "Scholarly and exegetical articles from a Biblical Unitarian perspective—original-text analysis free from church tradition.",
+  },
+  "/studion": {
+    title: "Bibelskolan Studion | Motbild",
+    description:
+      "En öppen, kostnadsfri och reklamfri bibelskola utan låst läroplan – systematiska ljudlektioner genom Nya testamentets brev.",
+  },
+  "/en/studio": {
+    title: "The Studio Bible School | Motbild",
+    description:
+      "An open, ad-free Bible school at no cost without a locked curriculum—systematic audio lessons through the New Testament epistles.",
   },
   "/om-oss": {
     title: "Om oss | Motbild",
@@ -121,6 +132,9 @@ function getTargetPaths(pathname: string) {
     if (clean.startsWith("/en/articles/")) {
       return { isEnglish: true, svPath: "/artiklar", enPath: clean };
     }
+    if (clean.startsWith("/en/studio/")) {
+      return { isEnglish: true, svPath: "/studion", enPath: clean };
+    }
     return {
       isEnglish: true,
       svPath: EN_TO_SV[clean] ?? "/",
@@ -130,6 +144,9 @@ function getTargetPaths(pathname: string) {
 
   if (clean.startsWith("/artiklar/")) {
     return { isEnglish: false, svPath: clean, enPath: "/en/articles" };
+  }
+  if (clean.startsWith("/studion/")) {
+    return { isEnglish: false, svPath: clean, enPath: "/en/studio" };
   }
   return {
     isEnglish: false,
@@ -195,10 +212,13 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
     const canonicalUrl = `${BASE_URL}${cleanPath === "/" ? "" : cleanPath}`;
     upsertHeadLink("canonical", canonicalUrl);
 
-    const isArticleDetail =
-      cleanPath.startsWith("/artiklar/") || cleanPath.startsWith("/en/articles/");
+    const isDetailPage =
+      cleanPath.startsWith("/artiklar/") ||
+      cleanPath.startsWith("/en/articles/") ||
+      cleanPath.startsWith("/studion/") ||
+      cleanPath.startsWith("/en/studio/");
 
-    if (!isArticleDetail) {
+    if (!isDetailPage) {
       const svUrl = `${BASE_URL}${svPath === "/" ? "" : svPath}`;
       const enUrl = `${BASE_URL}${enPath}`;
       upsertHeadLink("alternate", svUrl, "sv");
@@ -234,6 +254,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
 
   const homePath = isEnglish ? "/en" : "/";
   const articlesPath = isEnglish ? "/en/articles" : "/artiklar";
+  const studioPath = isEnglish ? "/en/studio" : "/studion";
 
   return (
     <div className="min-h-screen bg-[#F9F8F5] text-[#090023] flex flex-col font-serif selection:bg-[#FFA8CD] selection:text-[#090023]">
@@ -251,10 +272,16 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-serif font-medium text-[#090023]">
             <Link
-              to={articlesPath as "/artiklar"}
+              to={articlesPath as "/"}
               className="hover:underline transition-colors [&.active]:font-bold"
             >
               {isEnglish ? "Articles" : "Artiklar"}
+            </Link>
+            <Link
+              to={studioPath as "/"}
+              className="hover:underline transition-colors [&.active]:font-bold"
+            >
+              {isEnglish ? "Studio" : "Studion"}
             </Link>
           </nav>
         </div>
@@ -298,11 +325,18 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#090023] text-[#F9F8F5] px-6 py-6 border-b border-white/10 space-y-4 font-serif fixed top-20 left-0 right-0 z-40">
           <Link
-            to={articlesPath as "/artiklar"}
+            to={articlesPath as "/"}
             onClick={() => setMobileMenuOpen(false)}
             className="block py-1 hover:underline text-[#F9F8F5]"
           >
             {isEnglish ? "Articles" : "Artiklar"}
+          </Link>
+          <Link
+            to={studioPath as "/"}
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-1 hover:underline text-[#F9F8F5]"
+          >
+            {isEnglish ? "Studio" : "Studion"}
           </Link>
         </div>
       )}
@@ -320,8 +354,13 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
                 {isEnglish ? "Education" : "Utbildning"}
               </p>
               <p>
-                <Link to={(isEnglish ? "/en/articles" : "/artiklar") as "/"} className="text-[#F9F8F5] hover:underline">
+                <Link to={articlesPath as "/"} className="text-[#F9F8F5] hover:underline">
                   {isEnglish ? "Articles" : "Artiklar"}
+                </Link>
+              </p>
+              <p>
+                <Link to={studioPath as "/"} className="text-[#F9F8F5] hover:underline">
+                  {isEnglish ? "Studio" : "Studion"}
                 </Link>
               </p>
               <p>
