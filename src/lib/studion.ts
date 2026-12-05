@@ -1,13 +1,3 @@
-Här är hela koden för kategoriträdet, inloggningen (Google + e-post/lösenord),
-avbockningen (både lokalt utan inloggning och privat i Supabase med automatisk
-synk vid inloggning), lektionssidorna med ljudspelare + realtids-röstvåg +
-nedladdningsbar outline + artikellänkar + Swish/Stripe, samt Google-indexering i
-sitemap.ts.
-
-Lägg in filerna i GitHub i denna ordning:
-
-1. Ny fil: src/lib/studion.ts
-
 import { supabase } from "@/lib/supabase";
 
 export interface StudionKategoriNod {
