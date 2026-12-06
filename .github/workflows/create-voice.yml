@@ -1,0 +1,168 @@
+name: Create cloned voice ID
+
+on:
+  workflow_dispatch:
+
+jobs:
+  create-voice:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ensure FFmpeg is installed
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Install Supabase client
+        run: npm install --no-save @supabase/supabase-js
+
+      - name: Create replicated voice and test audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node --input-type=module << 'EOF'
+          import fs from "node:fs";
+          import { execSync } from "node:child_process";
+          import { createClient } from "@supabase/supabase-js";
+
+          const { GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
+          if (!GEMINI_API_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+            throw new Error("Saknar GEMINI_API_KEY, SUPABASE_URL eller SUPABASE_SERVICE_ROLE_KEY i GitHub Secrets.");
+          }
+
+          const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+          async function downloadFile(name, outPath) {
+            const url = `${SUPABASE_URL}/storage/v1/object/public/studion-audio/${name}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`Kunde inte hämta ${name} (${res.status})`);
+            fs.writeFileSync(outPath, Buffer.from(await res.arrayBuffer()));
+          }
+
+          fs.mkdirSync("/tmp/voice", { recursive: true });
+          await downloadFile("rostprov.m4a", "/tmp/voice/rostprov.m4a");
+          await downloadFile("samtycke.m4a", "/tmp/voice/samtycke.m4a");
+
+          // Konvertera till 24kHz mono 16-bit WAV (max 29 sek) som Gemini kräver
+          execSync(
+            "ffmpeg -y -i /tmp/voice/rostprov.m4a -t 29 -ac 1 -ar 24000 -c:a pcm_s16le /tmp/voice/rostprov.wav",
+            { stdio: "inherit" }
+          );
+          execSync(
+            "ffmpeg -y -i /tmp/voice/samtycke.m4a -t 29 -ac 1 -ar 24000 -c:a pcm_s16le /tmp/voice/samtycke.wav",
+            { stdio: "inherit" }
+          );
+
+          const refBase64 = fs.readFileSync("/tmp/voice/rostprov.wav").toString("base64");
+          const consentBase64 = fs.readFileSync("/tmp/voice/samtycke.wav").toString("base64");
+
+          // 1. Skapa klonat röst-ID
+          const voiceRes = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/voices",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": GEMINI_API_KEY,
+              },
+              body: JSON.stringify({
+                store: true,
+                voice: {
+                  model: "gemini-3.8-flash-tts",
+                  type: "replicated",
+                  display_name: "Peter Abramsgard",
+                  replicated: {
+                    source_audio: {
+                      mime_type: "audio/wav",
+                      data: refBase64,
+                    },
+                    consent_audio: {
+                      mime_type: "audio/wav",
+                      data: consentBase64,
+                    },
+                  },
+                },
+              }),
+            }
+          );
+
+          const voiceData = await voiceRes.json();
+          if (!voiceRes.ok || !voiceData?.id) {
+            throw new Error(`Kunde inte skapa röst-ID: ${JSON.stringify(voiceData)}`);
+          }
+
+          const voiceId = voiceData.id;
+          console.log("========================================");
+          console.log("DITT ROST-ID (GEMINI_VOICE_ID):", voiceId);
+          console.log("========================================");
+
+          // 2. Skapa ett kort engelskt testklipp med den nya rösten
+          const ttsRes = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": GEMINI_API_KEY,
+              },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    role: "user",
+                    parts: [
+                      {
+                        text: "Welcome to The Studio Bible School. When we open Scripture together, we listen closely to the text itself and let the Word reshape how we think and live.",
+                        speechMetadata: {
+                          style: "calm, clear, warm, thoughtful Bible teaching",
+                        },
+                      },
+                    ],
+                  },
+                ],
+                generationConfig: {
+                  responseModalities: ["AUDIO"],
+                  speechConfig: {
+                    voiceConfig: {
+                      voice: voiceId,
+                    },
+                  },
+                },
+              }),
+            }
+          );
+
+          const ttsData = await ttsRes.json();
+          const audioB64 = ttsData?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+          if (!ttsRes.ok || !audioB64) {
+            throw new Error(`Röst-ID skapat (${voiceId}), men testklipp misslyckades: ${JSON.stringify(ttsData)}`);
+          }
+
+          fs.writeFileSync("/tmp/voice/test.wav", Buffer.from(audioB64, "base64"));
+          execSync(
+            "ffmpeg -y -i /tmp/voice/test.wav -ac 1 -ar 44100 -b:a 96k /tmp/voice/test-voice.mp3",
+            { stdio: "inherit" }
+          );
+
+          const mp3Buf = fs.readFileSync("/tmp/voice/test-voice.mp3");
+          const { error: upErr } = await supabase.storage
+            .from("studion-audio")
+            .upload("test-voice.mp3", mp3Buf, {
+              contentType: "audio/mpeg",
+              upsert: true,
+            });
+
+          if (upErr) {
+            throw new Error(`Röst-ID skapat (${voiceId}), men uppladdning misslyckades: ${upErr.message}`);
+          }
+
+          console.log(
+            `LYSSNA HÄR: ${SUPABASE_URL}/storage/v1/object/public/studion-audio/test-voice.mp3`
+          );
+          EOF
