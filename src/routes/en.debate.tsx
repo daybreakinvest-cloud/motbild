@@ -84,7 +84,7 @@ function EnglishDebatePage() {
                   The example of Jesus
                 </h3>
                 <p className="text-base text-[#090023] mt-1 leading-relaxed">
-                  Jesus gave his disciples no command to debate, yet we repeatedly encounter him in public exchanges where he examines arguments and challenges established assumptions.
+                  Jesus gave the disciples no command to debate, yet we repeatedly encounter him in public exchanges where he examines arguments and challenges established assumptions.
                 </p>
               </div>
             </div>
@@ -136,7 +136,7 @@ function EnglishDebatePage() {
               How a debate is structured
             </h2>
             <p className="text-base text-[#090023] mt-2 leading-relaxed">
-              A debate evening lasts approximately 3 hours, including a refreshment break. It is conducted under strictly ordered
+              A debate evening lasts approximately 3 hours including a refreshment break. It is conducted under strictly ordered
               and respectful guidelines with a neutral moderator responsible for speaking times and order.
             </p>
           </div>
@@ -171,7 +171,7 @@ function EnglishDebatePage() {
               Would your congregation like to host a debate?
             </h3>
             <p className="text-base text-[#090023] max-w-lg mx-auto leading-relaxed">
-              Motbild handles planning, speakers, moderator, and production. You open your doors and invite your congregation.
+              Motbild handles planning, speakers, the moderator, and production. You open your doors and invite your congregation.
             </p>
             <div className="pt-2">
               <Link

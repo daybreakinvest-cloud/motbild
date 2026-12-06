@@ -165,7 +165,7 @@ function EnglishJoinPage() {
         "An application is already registered with this email address. If you are already a member, you can modify or upgrade your membership below."
       );
     } else {
-      setFormError("Something went wrong while submitting your application. Please try again.");
+      setFormError("Something went wrong when submitting your application. Please try again.");
     }
     setLoading(false);
   }
@@ -320,7 +320,7 @@ function EnglishJoinPage() {
                   onChange={(e) => setAccepted(e.target.checked)}
                   className="mt-1 size-4 accent-[#090023]"
                 />
-                <span>I have read and accept the bylaws of Motbild.</span>
+                <span>I have read and accept Motbild’s bylaws.</span>
               </label>
             </div>
 

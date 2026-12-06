@@ -13,11 +13,11 @@ function EnglishIndexPage() {
       <section className="w-full bg-[#090023] border-b border-white/10 py-20 md:py-28 px-6">
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <h1 className="text-4xl sm:text-4xl md:text-5xl font-serif font-bold text-[#F9F8F5] leading-tight">
-            Give value to your worship and let your soul be set free through uncompromising obedience to Christ’s words concerning the Father
+            Give true value to your worship and let your soul be liberated through uncompromising obedience to Christ’s words concerning the Father
           </h1>
 
           <p className="max-w-2xl mx-auto text-xl sm:text-2xl font-serif text-[#F9F8F5]/90 leading-relaxed">
-            Do not let church traditions dictate what you should believe about God. Pay the price, go against the current. It tastes far better than it costs.
+            Do not let church traditions dictate what you should believe about God. Pay the price, swim against the tide. The reward far outweighs the cost.
           </p>
         </div>
       </section>
@@ -33,7 +33,7 @@ function EnglishIndexPage() {
               Academic depth
             </h3>
             <p className="text-base text-[#090023] leading-relaxed">
-              Thorough research with references to original texts and scholarly sources.
+              Rigorous research with references to original biblical texts and scholarly sources.
             </p>
           </div>
 
@@ -45,7 +45,7 @@ function EnglishIndexPage() {
               New perspectives
             </h3>
             <p className="text-base text-[#090023] leading-relaxed">
-              Liberating and challenging for those who dare to follow the thought all the way.
+              Liberating and challenging for those who dare to follow the inquiry to its conclusion.
             </p>
           </div>
 
@@ -57,7 +57,7 @@ function EnglishIndexPage() {
               Conclusions that transform
             </h3>
             <p className="text-base text-[#090023] leading-relaxed">
-              Challenges what you have taken for granted.
+              Challenging assumptions long taken for granted.
             </p>
           </div>
         </div>

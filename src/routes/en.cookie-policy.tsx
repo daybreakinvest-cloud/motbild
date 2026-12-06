@@ -29,14 +29,14 @@ function EnglishCookiePolicyPage() {
           <div className="border-b border-white/10 pb-8 space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">1. What are cookies?</h2>
             <p>
-              A cookie is a small text file that a website requests to store on your computer, tablet, or mobile phone. Cookies are typically used to enable technical website functionality or to analyze how a website is used.
+              A cookie is a small text file that a website requests to store on your computer, tablet, or mobile phone. Cookies are typically used to enable technical website functionality or to analyse how a website is used.
             </p>
           </div>
 
           <div className="border-b border-white/10 pb-8 space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">2. How motbild.se uses cookies</h2>
             <p>
-              Motbild does not use cookies for marketing, advertising, or third-party tracking. Nor do we collect behavioral data through third-party analytics tools.
+              Motbild does not use cookies for marketing, advertising, or third-party tracking. Nor do we collect behavioural data through third-party analytics tools.
             </p>
             <p className="mt-2">
               Only strictly necessary technical mechanisms may be present to ensure that the website, page navigation, and form submission security function properly.

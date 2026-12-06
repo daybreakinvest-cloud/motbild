@@ -77,7 +77,7 @@ function EnglishCoHostPage() {
         <div className="space-y-6 text-[#090023] text-base leading-relaxed">
           <p>
             Studies show that Bible reading is declining, especially among younger generations. When questions about God and faith
-            arise, many seek answers on the internet, in podcasts, and across social media—often without guidance from the
+            arise, many seek answers on the internet, in podcasts, and on social media—often without guidance from the
             local congregation.
           </p>
           <p>
@@ -108,7 +108,7 @@ function EnglishCoHostPage() {
               Welcome seekers
             </h3>
             <p className="text-base text-[#090023] leading-relaxed">
-              An event centered on these questions creates an appetite that ordinary church evenings rarely do. People
+              An event addressing these questions creates an appetite that ordinary church evenings rarely do. People
               come because they want to know—not because they feel obligated.
             </p>
           </div>
@@ -121,8 +121,8 @@ function EnglishCoHostPage() {
               Open the doors
             </h3>
             <p className="text-base text-[#090023] leading-relaxed">
-              Motbild is responsible for planning, moderator, speakers, and production. You open the doors and welcome
-              the congregation and the local community.
+              Motbild is responsible for planning, moderation, speakers, and production. You open the doors and welcome
+              the congregation and the wider community.
             </p>
           </div>
         </div>
@@ -133,23 +133,23 @@ function EnglishCoHostPage() {
             Dare to make a difference
           </h2>
           <p className="text-base leading-relaxed text-[#090023]">
-            Contribute to awakening questions, igniting a hunger for God’s word, and
-            showing that Christians can disagree deeply yet still meet one another with respect, humility, and love.
+            Contribute to awakening questions, igniting a hunger for God's word, and
+            demonstrating that Christians can disagree deeply yet still meet one another with respect, humility, and love.
             That is leadership. That is courage. And that is precisely what Swedish Christianity needs right now.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-black/10 text-base">
             <div className="bg-white p-5 rounded-xl border border-black/5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#090023] block">CONGREGATION’S ROLE:</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#090023] block">CONGREGATION'S ROLE:</span>
               <ul className="space-y-1 text-[#090023] list-disc list-inside leading-relaxed">
                 <li>Opens its premises for the evening</li>
                 <li>Invites its members and local community</li>
-                <li>Covers the proponent’s honorarium</li>
+                <li>Covers the proponent's honorarium</li>
                 <li>Responsible for refreshments and hosting</li>
               </ul>
             </div>
             <div className="bg-white p-5 rounded-xl border border-black/5 space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#090023] block">MOTBILD’S ROLE:</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#090023] block">MOTBILD'S ROLE:</span>
               <ul className="space-y-1 text-[#090023] list-disc list-inside leading-relaxed">
                 <li>Responsible for planning and structure</li>
                 <li>Provides the opponent</li>
@@ -202,8 +202,8 @@ function EnglishCoHostPage() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="block text-xs font-semibold uppercase tracking-widest text-[#090023] mb-1">ROLE IN CONGREGATION *</label>
-                  <input required value={roll} onChange={(e) => setRoll(e.target.value)} placeholder="e.g. Lead Pastor, Elder, Board Chair" className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] outline-none focus:border-[#090023]" />
+                  <label className="block text-xs font-semibold uppercase tracking-widest text-[#090023] mb-1">ROLE IN THE CONGREGATION *</label>
+                  <input required value={roll} onChange={(e) => setRoll(e.target.value)} placeholder="e.g., Senior Pastor, Elder, Board Chair" className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] outline-none focus:border-[#090023]" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -225,7 +225,7 @@ function EnglishCoHostPage() {
                 </h3>
                 <div className="mb-4">
                   <label className="block text-xs font-semibold uppercase tracking-widest text-[#090023] mb-1">CONGREGATION *</label>
-                  <input required value={forsamling} onChange={(e) => setForsamling(e.target.value)} placeholder="Name of congregation" className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] outline-none focus:border-[#090023]" />
+                  <input required value={forsamling} onChange={(e) => setForsamling(e.target.value)} placeholder="Name of the congregation" className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] outline-none focus:border-[#090023]" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -235,7 +235,7 @@ function EnglishCoHostPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-widest text-[#090023] mb-1">DENOMINATION</label>
-                    <input value={samfund} onChange={(e) => setSamfund(e.target.value)} placeholder="e.g. Pentecostal, EFK, SAM, Independent" className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] outline-none focus:border-[#090023]" />
+                    <input value={samfund} onChange={(e) => setSamfund(e.target.value)} placeholder="e.g., Pentecostal, EFK, SAM, Independent" className="w-full bg-[#f3f0ed] border border-black/15 rounded-xl px-4 py-2.5 text-xs text-[#090023] outline-none focus:border-[#090023]" />
                   </div>
                 </div>
               </div>
@@ -251,7 +251,7 @@ function EnglishCoHostPage() {
                     className="mt-0.5 size-4 accent-[#090023]"
                   />
                   <span>
-                    I have reviewed and agree to Motbild processing the personal data I provide in order to process our inquiry regarding co-hosting.
+                    I acknowledge and agree that Motbild will process the personal data I provide in order to administer our co-hosting inquiry.
                   </span>
                 </label>
               </div>

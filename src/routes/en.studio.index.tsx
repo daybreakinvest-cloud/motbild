@@ -281,6 +281,7 @@ function EnglishStudioIndexPage() {
 
         {/* 3. STUDY ROOM, SEARCH & CATEGORY TREE */}
         <div className="pt-6 border-t border-black/10 space-y-8">
+          {/* Status bar for personal study room */}
           <div className="bg-white border border-black/10 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
             <div className="space-y-1">
               <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full inline-block">
@@ -312,6 +313,7 @@ function EnglishStudioIndexPage() {
             )}
           </div>
 
+          {/* Search box */}
           <div className="max-w-xl mx-auto relative">
             <Search className="size-5 text-[#090023] absolute left-4 top-3.5" />
             <input
@@ -323,6 +325,7 @@ function EnglishStudioIndexPage() {
             />
           </div>
 
+          {/* Category tree + Lesson list */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4 bg-white border border-black/10 rounded-2xl p-5 shadow-xs sticky top-24">
               <div className="flex justify-between items-center pb-3 border-b border-black/10 mb-3">
@@ -463,6 +466,7 @@ function EnglishStudioIndexPage() {
         </div>
       </section>
 
+      {/* LOGIN POPUP MODAL */}
       {showLoginModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
           <div className="relative max-w-lg w-full max-h-[90vh] overflow-y-auto">

@@ -34,7 +34,7 @@ function EnglishAboutPage() {
               />
             </div>
             <p className="text-sm text-[#F9F8F5] text-center">
-              Peter Abramsgård – Director
+              Peter Abramsgård - Director
             </p>
           </div>
         </div>
@@ -71,7 +71,7 @@ function EnglishAboutPage() {
               God’s only begotten Son &amp; Messiah
             </h3>
             <p className="text-base text-[#090023] leading-relaxed">
-              Jesus Christ is by nature a non-pre-existent human being (1 Tim. 2:5), born of a woman and anointed as Messiah and Lord.
+              Jesus Christ is by nature a non-pre-existent human being (1 Tim 2:5), born of a woman and anointed as Messiah and Lord.
             </p>
           </div>
 

@@ -119,28 +119,51 @@ function EnglishArticlesIndexPage() {
 
       {/* MAIN CONTENT */}
       <section className="py-12 px-6 max-w-6xl mx-auto font-serif space-y-12">
-        {/* INTRODUCTORY TEXT */}
-        <div className="bg-white border border-black/10 rounded-3xl p-8 sm:p-10 shadow-xs space-y-4 text-base leading-relaxed text-[#090023]">
-          <p>
-            The articles are written from a Biblical Unitarian perspective (
-            <button
-              type="button"
-              onClick={() => setShowFaithModal(true)}
-              className="underline cursor-pointer hover:opacity-75"
-            >
-              here
-            </button>
-            ) and aim at objective truth-seeking: independent biblical scholarship, linguistic exegesis, and source-critical analysis free from the preconceived notions of church tradition.
-          </p>
-          <p>
-            Criticism of methodology, textual fidelity, logic, and original-language references is welcome. Simply appealing to another denominational tradition or dogmatic formulas adds nothing and will not be considered.
-          </p>
-          <p>
-            These writings seek to challenge the reader to look beyond motivated reasoning that obscures the voice of Scripture itself. At the bottom of each article, you may rate the investigation (1–5) and leave a brief assessment of its scholarly quality.
-          </p>
-          <p>
-            Each article requires dozens of hours of research and writing and is produced completely independently. If you wish to support continued study and publication, you may make a personal contribution alongside the article.
-          </p>
+        {/* INTRODUCTORY FOUR-CARD GRID */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white border border-black/10 rounded-2xl p-7 shadow-xs space-y-3">
+            <h3 className="text-xl sm:text-2xl font-bold text-[#090023]">
+              Perspective and method
+            </h3>
+            <p className="text-base leading-relaxed text-[#090023]">
+              The articles proceed from a Biblical Unitarian perspective (
+              <button
+                type="button"
+                onClick={() => setShowFaithModal(true)}
+                className="underline cursor-pointer hover:opacity-75"
+              >
+                here
+              </button>
+              ) and aim at objective truth-seeking: independent biblical scholarship, linguistic exegesis, and source-critical analysis free from the preconceived notions of church tradition.
+            </p>
+          </div>
+
+          <div className="bg-white border border-black/10 rounded-2xl p-7 shadow-xs space-y-3">
+            <h3 className="text-xl sm:text-2xl font-bold text-[#090023]">
+              Challenge and assessment
+            </h3>
+            <p className="text-base leading-relaxed text-[#090023]">
+              These writings seek to challenge the reader to look beyond motivated reasoning that obscures the voice of Scripture itself. At the bottom of each article, you may rate the investigation (1–5) and leave a brief assessment of its scholarly quality.
+            </p>
+          </div>
+
+          <div className="bg-white border border-black/10 rounded-2xl p-7 shadow-xs space-y-3">
+            <h3 className="text-xl sm:text-2xl font-bold text-[#090023]">
+              Substantive scrutiny and critique
+            </h3>
+            <p className="text-base leading-relaxed text-[#090023]">
+              Criticism of methodology, textual fidelity, logic, and original-language references is welcome. Merely appealing to another denominational tradition or dogmatic formulas adds nothing and will not be considered.
+            </p>
+          </div>
+
+          <div className="bg-white border border-black/10 rounded-2xl p-7 shadow-xs space-y-3">
+            <h3 className="text-xl sm:text-2xl font-bold text-[#090023]">
+              Independent research and support
+            </h3>
+            <p className="text-base leading-relaxed text-[#090023]">
+              Each article requires dozens of hours of research and writing and is produced completely independently. If you wish to support continued study and publication, you may make a personal contribution alongside each article.
+            </p>
+          </div>
         </div>
 
         {/* SEARCH BOX */}

@@ -39,8 +39,8 @@ function EnglishPrivacyPolicyPage() {
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">2. Personal data we process</h2>
             <p className="mb-2">We only collect data that you yourself provide to us in connection with:</p>
             <ul className="list-disc list-inside space-y-1.5 pl-2">
-              <li><strong>Membership application:</strong> First name, surname, address, postal code, city, municipality, email, telephone number, and desired areas of involvement.</li>
-              <li><strong>Co-hosting inquiry:</strong> Name, role within the congregation, congregation name, city, denomination, telephone number, and email address.</li>
+              <li><strong>Membership application:</strong> First name, surname, address, postal code, locality, municipality, email, telephone number, and desired areas of involvement.</li>
+              <li><strong>Co-hosting enquiry:</strong> Name, role within the congregation, congregation name, locality, denominational affiliation, telephone number, and email address.</li>
               <li><strong>Contact via email:</strong> Name and contact details that you provide when communicating directly with us.</li>
             </ul>
           </div>
@@ -48,17 +48,17 @@ function EnglishPrivacyPolicyPage() {
           <div className="border-b border-white/10 pb-8 space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">3. Purpose and legal basis</h2>
             <p>
-              We process your data to manage your membership, administer meetings and mailings, coordinate debates and events with congregations, and respond to inquiries.
+              We process your data to manage your membership, administer meetings and mailings, coordinate debates and events with congregations, and respond to enquiries.
             </p>
             <p className="mt-2">
-              The legal basis for processing is <em>contract</em> (fulfilment of membership), <em>consent</em> (which you provide when completing a form), or <em>legitimate interest</em>.
+              The legal basis for processing is <em>contract</em> (fulfilment of membership), <em>consent</em> (which you provide upon completing a form), or <em>legitimate interest</em>.
             </p>
           </div>
 
           <div className="border-b border-white/10 pb-8 space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">4. How long is the data retained?</h2>
             <p>
-              Personal data concerning membership is retained for as long as you remain a member of the association. If you request withdrawal, your data will be erased without undue delay. Inquiries regarding events are retained only for as long as required to organize and follow up on the event.
+              Personal data concerning membership is retained for as long as you remain a member of the association. If you request withdrawal, your data will be erased without undue delay. Enquiries regarding events are retained only for as long as required to organise and follow up on the event.
             </p>
           </div>
 
@@ -72,7 +72,7 @@ function EnglishPrivacyPolicyPage() {
           <div className="space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">6. Your rights</h2>
             <p>
-              Under the GDPR, you have the right to request a register extract of the personal data we hold concerning you, the right to request rectification of inaccurate data, and the right to request that your personal data be erased from our records.
+              Under the GDPR, you have the right to request a register extract of the personal data we hold concerning you, the right to request rectification of inaccurate data, and the right to request that your personal data be erased from our registers.
             </p>
             <p className="mt-2">
               For questions or requests for erasure, please contact us at: <strong className="underline">support@motbild.se</strong>.
