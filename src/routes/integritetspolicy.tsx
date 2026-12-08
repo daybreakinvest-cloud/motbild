@@ -39,6 +39,7 @@ function IntegritetspolicyPage() {
             <p className="mb-2">Vi samlar endast in uppgifter som du själv lämnar till oss i samband med:</p>
             <ul className="list-disc list-inside space-y-1.5 pl-2">
               <li><strong>Medlemsansökan:</strong> Förnamn, efternamn, adress, postnummer, ort, kommun, e-post, telefonnummer och önskade engagemangsområden.</li>
+              <li><strong>Bibelskolan Studion:</strong> Förnamn, efternamn, e-postadress, tilldelat elevnummer samt vilka lektioner du markerat som avklarade i din studio.</li>
               <li><strong>Förfrågan om medarrangörskap:</strong> Namn, roll i församlingen, församlingsnamn, ort, samfundstillhörighet, telefonnummer och e-postadress.</li>
               <li><strong>Kontakt via e-post:</strong> Namn och kontaktuppgifter som du uppger vid direktkontakt med oss.</li>
             </ul>
@@ -47,24 +48,24 @@ function IntegritetspolicyPage() {
           <div className="border-b border-white/10 pb-8 space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">3. Ändamål och laglig grund</h2>
             <p>
-              Vi behandlar dina uppgifter för att kunna hantera ditt medlemskap, administrera möten och utskick, samordna debatter och evenemang med församlingar samt besvara förfrågningar.
+              Vi behandlar dina uppgifter för att kunna hantera ditt medlemskap, administrera möten och utskick, samordna debatter och evenemang med församlingar, tillhandahålla ditt personliga studiekonto och spara dina avklarade lektioner i Bibelskolan Studion samt besvara förfrågningar.
             </p>
             <p className="mt-2">
-              Den lagliga grunden för behandlingen är <em>avtal</em> (fullgörande av medlemskap), <em>samtycke</em> (som du lämnar vid ifyllande av formulär) eller <em>berättigat intresse</em>.
+              Den lagliga grunden för behandlingen är <em>avtal</em> (fullgörande av medlemskap eller studiekonto), <em>samtycke</em> (som du lämnar vid ifyllande av formulär) eller <em>berättigat intresse</em>.
             </p>
           </div>
 
           <div className="border-b border-white/10 pb-8 space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">4. Hur länge sparas uppgifterna?</h2>
             <p>
-              Personuppgifter rörande medlemskap sparas så länge du är medlem i föreningen. Begär du utträde raderas dina uppgifter utan onödigt dröjsmål. Förfrågningar om arrangemang sparas endast så länge det krävs för att genomföra och följa upp evenemanget.
+              Personuppgifter rörande medlemskap sparas så länge du är medlem i föreningen. Uppgifter för Bibelskolan Studion sparas så länge du har ett aktivt studiekonto hos oss. Begär du utträde eller radering av ditt konto raderas dina uppgifter utan onödigt dröjsmål. Förfrågningar om arrangemang sparas endast så länge det krävs för att genomföra och följa upp evenemanget.
             </p>
           </div>
 
           <div className="border-b border-white/10 pb-8 space-y-3">
             <h2 className="text-3xl sm:text-4xl font-bold text-[#F9F8F5]">5. Delning av information</h2>
             <p>
-              Föreningen Motbild säljer aldrig personuppgifter till tredje part. Uppgifterna lagras säkert i vår databasleverantör (Supabase) med strikt åtkomstkontroll.
+              Föreningen Motbild säljer aldrig personuppgifter till tredje part. Uppgifterna lagras säkert i vår databasleverantör (Supabase) med strikt åtkomstkontroll, och för utskick av välkomst- och bekräftelsemejl används vår e-postleverantör (Brevo).
             </p>
           </div>
 
