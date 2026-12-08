@@ -250,7 +250,12 @@ function StudionLessonPage() {
         {/* Antingen Inloggningsspärr ELLER Spelare + Outline bredvid varandra */}
         {arLast ? (
           <div className="py-4">
-            <StudionAuthCard lang="sv" />
+            <StudionAuthCard
+              lang="sv"
+              redirectTo={
+                typeof window !== "undefined" ? window.location.href : undefined
+              }
+            />
           </div>
         ) : innehall ? (
           <>
