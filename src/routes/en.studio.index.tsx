@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/lib/supabase";
@@ -14,7 +14,6 @@ import {
 } from "@/lib/studion";
 import { StudionAuthCard } from "@/components/StudionAuthCard";
 import {
-  Search,
   ChevronRight,
   ChevronDown,
   CheckCircle2,
@@ -28,28 +27,19 @@ export const Route = createFileRoute("/en/studio/")({
   component: EnglishStudioIndexPage,
 });
 
-const CARDS = [
+interface InfoCard {
+  label: string;
+  heading?: string;
+  paragraphs: string[];
+}
+
+const LEFT_CARDS: InfoCard[] = [
   {
-    label: "IDEA & DIRECTION",
+    label: "IDEA & ORIENTATION",
     heading: "A dynamic school at your own pace",
     paragraphs: [
       "The Studio is an open Bible school without a locked curriculum or required course packages. Teaching systematically walks through the New Testament epistles with a focus on Christian faith and personal discipleship, set against a Biblical Unitarian background.",
       "The goal is deeper study for anyone who has a genuine hunger and wants to commit themselves to Scripture.",
-    ],
-  },
-  {
-    label: "METHODOLOGY & PEDAGOGY",
-    heading: "Old school with new technology",
-    paragraphs: [
-      "Teaching consists of audio lessons of approximately 40 minutes. You follow along in the Bible and take your own notes. There is a logical, recommended order through each epistle and theme, while you retain full freedom to study in whichever sequence you choose.",
-      "There are no tests or quizzes—the Word is meant to sink in deeply.",
-    ],
-  },
-  {
-    label: "TOOLS & TECHNOLOGY",
-    heading: "A stripped-back listening experience",
-    paragraphs: [
-      "Each lesson includes an automated outline/study guide beside the audio file available for download, along with direct links to relevant in-depth articles under Articles.",
     ],
   },
   {
@@ -69,17 +59,59 @@ const CARDS = [
   },
 ];
 
+const RIGHT_CARDS: InfoCard[] = [
+  {
+    label: "METHODOLOGY & PEDAGOGY",
+    heading: "Old school with new technology",
+    paragraphs: [
+      "Teaching consists of audio lessons of approximately 40 minutes. You follow along in the Bible and take your own notes. There is a logical, recommended order through each epistle and theme, while you retain full freedom to study in whichever sequence you choose.",
+      "There are no tests or quizzes—the Word is meant to sink in deeply.",
+    ],
+  },
+  {
+    label: "TOOLS & TECHNOLOGY",
+    heading: "A stripped-back listening experience",
+    paragraphs: [
+      "Each lesson includes an automated outline/study guide beside the audio file available for download, along with direct links to relevant in-depth articles under Articles.",
+    ],
+  },
+  {
+    label: "SERIES & LESSONS",
+    paragraphs: ["New lessons are published continuously in the category tree below."],
+  },
+];
+
+interface StudentProfile {
+  namn: string;
+  elevnummer: string | null;
+}
+
 function EnglishStudioIndexPage() {
+  const navigate = useNavigate();
   const [lessons, setLessons] = useState<StudionLektionRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [expandedNodes, setExpandedNodes] = useState<string[]>(["efesierbrevet"]);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
+
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [loginDefaultMode, setLoginDefaultMode] = useState<"signup" | "login">("signup");
+  const [targetLessonSlug, setTargetLessonSlug] = useState<string | null>(null);
+
+  async function loadStudentProfile(uid: string) {
+    const { data } = await supabase
+      .from("studion_studenter")
+      .select("namn, elevnummer")
+      .eq("id", uid)
+      .maybeSingle();
+    if (data) {
+      setStudentProfile(data as StudentProfile);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -96,6 +128,7 @@ function EnglishStudioIndexPage() {
       if (data.user) {
         setUserId(data.user.id);
         setUserEmail(data.user.email ?? null);
+        loadStudentProfile(data.user.id);
         const synced = await syncLocalChecksToUser(data.user.id);
         if (active) setCheckedIds(synced);
       } else {
@@ -110,11 +143,13 @@ function EnglishStudioIndexPage() {
           setUserId(session.user.id);
           setUserEmail(session.user.email ?? null);
           setShowLoginModal(false);
+          loadStudentProfile(session.user.id);
           const synced = await syncLocalChecksToUser(session.user.id);
           if (active) setCheckedIds(synced);
         } else {
           setUserId(null);
           setUserEmail(null);
+          setStudentProfile(null);
           setCheckedIds(getLocalCheckedIds());
         }
       }
@@ -159,21 +194,26 @@ function EnglishStudioIndexPage() {
     await supabase.auth.signOut();
   }
 
+  function openLogin(lessonSlug: string | null, defaultTab: "signup" | "login") {
+    setTargetLessonSlug(lessonSlug);
+    setLoginDefaultMode(defaultTab);
+    setShowLoginModal(true);
+  }
+
   const filteredLessons = useMemo(() => {
     return lessons.filter((lek) => {
-      const q = searchQuery.trim().toLowerCase();
-      const title = (lek.titel_en ?? "").toLowerCase();
-      const theme = (lek.tema_en ?? "").toLowerCase();
-      const desc = (lek.beskrivning_en ?? "").toLowerCase();
-
-      const matchesSearch =
-        q === "" || title.includes(q) || theme.includes(q) || desc.includes(q);
-      const matchesCategory =
-        !selectedCategory || lek.kategori_id === selectedCategory;
-
-      return matchesSearch && matchesCategory;
+      return !selectedCategory || lek.kategori_id === selectedCategory;
     });
-  }, [lessons, searchQuery, selectedCategory]);
+  }, [lessons, selectedCategory]);
+
+  const nextUncompleted = useMemo(() => {
+    return filteredLessons.find((l) => !checkedIds.includes(l.id)) ?? null;
+  }, [filteredLessons, checkedIds]);
+
+  const otherLessons = useMemo(() => {
+    if (!nextUncompleted) return filteredLessons;
+    return filteredLessons.filter((l) => l.id !== nextUncompleted.id);
+  }, [filteredLessons, nextUncompleted]);
 
   function renderTree(nodes: StudionKategoriNod[]) {
     return (
@@ -209,7 +249,7 @@ function EnglishStudioIndexPage() {
                     isSelected ? "font-bold underline" : ""
                   }`}
                 >
-                  {node.namnEn}
+                  {node.namnEn ?? node.namn}
                 </button>
               </div>
 
@@ -224,7 +264,146 @@ function EnglishStudioIndexPage() {
     );
   }
 
+  function renderInfoCard(card: InfoCard) {
+    return (
+      <div
+        key={card.label}
+        className="bg-white border border-black/10 rounded-2xl p-7 sm:p-8 shadow-xs space-y-3"
+      >
+        <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-3 py-1 rounded-full inline-block">
+          {card.label}
+        </span>
+        {card.heading && (
+          <h2 className="text-xl sm:text-2xl font-bold text-[#090023] pt-1">
+            {card.heading}
+          </h2>
+        )}
+        <div className="space-y-3 pt-1">
+          {card.paragraphs.map((paragraph, i) => (
+            <p key={i} className="text-base text-[#090023] leading-relaxed">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function renderLessonCard(lek: StudionLektionRow, isNext = false) {
+    const isCompleted = checkedIds.includes(lek.id);
+    const isLocked = !lek.ar_oppen && !userId;
+
+    const cardContent = (
+      <>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#090023] group-hover:underline">
+          {lek.titel_en ?? lek.titel}
+        </h2>
+        {(lek.tema_en ?? lek.tema) && (
+          <p className="text-sm italic text-[#090023]/80">
+            {lek.tema_en ?? lek.tema}
+          </p>
+        )}
+        {(lek.beskrivning_en ?? lek.beskrivning) && (
+          <p className="text-base text-[#090023] leading-relaxed">
+            {lek.beskrivning_en ?? lek.beskrivning}
+          </p>
+        )}
+        <div className="pt-2 flex justify-end">
+          <span className="font-bold text-[#090023] flex items-center gap-1 uppercase tracking-wider text-[11px]">
+            {isLocked ? "SIGN IN TO ACCESS" : "OPEN LESSON"}{" "}
+            <ChevronRight className="size-3.5" />
+          </span>
+        </div>
+      </>
+    );
+
+    return (
+      <div
+        key={lek.id}
+        className={`bg-white rounded-2xl p-6 sm:p-7 shadow-xs transition-all space-y-4 ${
+          isNext
+            ? "border-2 border-[#090023]"
+            : "border border-black/10 hover:border-[#090023]"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {isNext && (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#F9F8F5] bg-[#090023] px-2.5 py-0.5 rounded-full">
+                NEXT LESSON
+              </span>
+            )}
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
+              LESSON {lek.lektion_nr}
+            </span>
+            {lek.varaktighet && (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
+                {lek.varaktighet}
+              </span>
+            )}
+            {lek.ar_oppen ? (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#FFA8CD]/50 px-2.5 py-0.5 rounded-full">
+                OPEN LESSON
+              </span>
+            ) : (
+              isLocked && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
+                  <Lock className="size-3" /> SIGN IN REQUIRED
+                </span>
+              )
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleToggleCheck(lek.id)}
+            className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
+              isCompleted
+                ? "bg-[#090023] text-[#F9F8F5] border-[#090023]"
+                : "bg-[#f3f0ed] text-[#090023] border-black/10 hover:border-[#090023]"
+            }`}
+          >
+            {isCompleted ? (
+              <>
+                <CheckCircle2 className="size-3.5" /> Completed
+              </>
+            ) : (
+              <>
+                <Circle className="size-3.5" /> Mark as complete
+              </>
+            )}
+          </button>
+        </div>
+
+        {isLocked ? (
+          <button
+            type="button"
+            onClick={() => openLogin(lek.slug_en ?? lek.slug, "login")}
+            className="block w-full text-left space-y-2 group cursor-pointer"
+          >
+            {cardContent}
+          </button>
+        ) : (
+          <Link
+            to="/en/studio/$slug"
+            params={{ slug: lek.slug_en ?? lek.slug }}
+            className="block space-y-2 group"
+          >
+            {cardContent}
+          </Link>
+        )}
+      </div>
+    );
+  }
+
   const completedCount = lessons.filter((l) => checkedIds.includes(l.id)).length;
+
+  const loginRedirectUrl =
+    typeof window !== "undefined" && targetLessonSlug
+      ? `${window.location.origin}/en/studio/${targetLessonSlug}`
+      : typeof window !== "undefined"
+        ? `${window.location.origin}/en/studio`
+        : "";
 
   return (
     <SiteLayout>
@@ -243,7 +422,7 @@ function EnglishStudioIndexPage() {
         </div>
       </section>
 
-      {/* 2. INTRO TEXT & THE FIVE CARDS */}
+      {/* 2. INTRO TEXT & THE SIX CARDS */}
       <section className="py-16 md:py-20 px-6 max-w-6xl mx-auto font-serif space-y-14">
         <div className="max-w-3xl mx-auto text-center space-y-5 text-base sm:text-lg leading-relaxed text-[#090023]">
           <p>
@@ -254,43 +433,32 @@ function EnglishStudioIndexPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-6 gap-6">
-          {CARDS.map((card, index) => (
-            <div
-              key={card.label}
-              className={`bg-white border border-black/10 rounded-2xl p-7 sm:p-8 shadow-xs space-y-3 ${
-                index < 3 ? "lg:col-span-2" : "lg:col-span-3"
-              }`}
-            >
-              <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-3 py-1 rounded-full inline-block">
-                {card.label}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#090023] pt-1">
-                {card.heading}
-              </h2>
-              <div className="space-y-3 pt-1">
-                {card.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-base text-[#090023] leading-relaxed">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </div>
-          ))}
+        {/* The 6 cards in two columns responsive to content height */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <div className="space-y-6">{LEFT_CARDS.map(renderInfoCard)}</div>
+          <div className="space-y-6">{RIGHT_CARDS.map(renderInfoCard)}</div>
         </div>
 
-        {/* 3. STUDY ROOM, SEARCH & CATEGORY TREE */}
+        {/* 3. STUDY ROOM & CATEGORY TREE */}
         <div className="pt-6 border-t border-black/10 space-y-8">
-          {/* Status bar for personal study room */}
           <div className="bg-white border border-black/10 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full inline-block">
-                YOUR STUDY ROOM
-              </span>
+              <h2 className="text-lg sm:text-xl font-bold text-[#090023]">
+                Welcome to your studio
+                {studentProfile?.namn ? `, ${studentProfile.namn}` : ""}
+              </h2>
               <p className="text-sm text-[#090023]">
-                {userId
-                  ? `Signed in as ${userEmail} · ${completedCount} of ${lessons.length} lessons completed`
-                  : `Not signed in (checkmarks are saved locally in your browser) · ${completedCount} of ${lessons.length} completed`}
+                {userId ? (
+                  <>
+                    Signed in as {userEmail}
+                    {studentProfile?.elevnummer
+                      ? ` · Student no. ${studentProfile.elevnummer}`
+                      : ""}{" "}
+                    · {completedCount} of {lessons.length} lessons completed
+                  </>
+                ) : (
+                  `Not signed in (checkmarks are saved locally in your browser) · ${completedCount} of ${lessons.length} completed`
+                )}
               </p>
             </div>
 
@@ -305,24 +473,12 @@ function EnglishStudioIndexPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => setShowLoginModal(true)}
+                onClick={() => openLogin(null, "signup")}
                 className="px-5 py-2.5 rounded-xl bg-[#090023] hover:bg-black text-xs font-bold uppercase tracking-wider text-[#F9F8F5] cursor-pointer transition-colors"
               >
                 Sign in / Create account
               </button>
             )}
-          </div>
-
-          {/* Search box */}
-          <div className="max-w-xl mx-auto relative">
-            <Search className="size-5 text-[#090023] absolute left-4 top-3.5" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by epistle, lesson title, or theme..."
-              className="w-full h-12 pl-12 pr-4 bg-white text-[#090023] rounded-2xl text-xs font-medium outline-none border border-black/10 shadow-xs focus:ring-2 focus:ring-[#090023]"
-            />
           </div>
 
           {/* Category tree + Lesson list */}
@@ -356,108 +512,22 @@ function EnglishStudioIndexPage() {
                 </span>
               </div>
 
-              {filteredLessons.map((lek) => {
-                const isCompleted = checkedIds.includes(lek.id);
-                const isLocked = !lek.ar_oppen && !userId;
-
-                return (
-                  <div
-                    key={lek.id}
-                    className="bg-white border border-black/10 rounded-2xl p-6 sm:p-7 shadow-xs hover:border-[#090023] transition-all space-y-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
-                          LESSON {lek.lektion_nr}
-                        </span>
-                        {lek.varaktighet && (
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
-                            {lek.varaktighet}
-                          </span>
-                        )}
-                        {lek.ar_oppen ? (
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#FFA8CD]/50 px-2.5 py-0.5 rounded-full">
-                            OPEN LESSON
-                          </span>
-                        ) : (
-                          isLocked && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
-                              <Lock className="size-3" /> SIGN IN REQUIRED
-                            </span>
-                          )
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleToggleCheck(lek.id)}
-                        className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
-                          isCompleted
-                            ? "bg-[#090023] text-[#F9F8F5] border-[#090023]"
-                            : "bg-[#f3f0ed] text-[#090023] border-black/10 hover:border-[#090023]"
-                        }`}
-                      >
-                        {isCompleted ? (
-                          <>
-                            <CheckCircle2 className="size-3.5" /> Completed
-                          </>
-                        ) : (
-                          <>
-                            <Circle className="size-3.5" /> Mark complete
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <Link
-                      to="/en/studio/$slug"
-                      params={{ slug: lek.slug_en! }}
-                      className="block space-y-2 group"
-                    >
-                      <h2 className="text-xl sm:text-2xl font-bold text-[#090023] group-hover:underline">
-                        {lek.titel_en}
-                      </h2>
-                      {lek.tema_en && (
-                        <p className="text-sm italic text-[#090023]/80">
-                          {lek.tema_en}
-                        </p>
-                      )}
-                      {lek.beskrivning_en && (
-                        <p className="text-base text-[#090023] leading-relaxed">
-                          {lek.beskrivning_en}
-                        </p>
-                      )}
-                      <div className="pt-2 flex justify-end">
-                        <span className="font-bold text-[#090023] flex items-center gap-1 uppercase tracking-wider text-[11px]">
-                          OPEN LESSON <ChevronRight className="size-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  </div>
-                );
-              })}
+              {nextUncompleted && renderLessonCard(nextUncompleted, true)}
+              {otherLessons.map((lek) => renderLessonCard(lek, false))}
 
               {!loading && lessons.length === 0 && (
-                <div className="bg-[#f3f0ed] border border-black/10 rounded-3xl p-8 sm:p-10 text-center space-y-3">
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-white px-3.5 py-1.5 rounded-full border border-black/10 inline-block">
-                    SERIES &amp; LESSONS
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#090023] pt-1">
-                    First series in preparation
-                  </h2>
-                  <p className="text-base text-[#090023] max-w-xl mx-auto leading-relaxed">
-                    Lessons are published progressively, starting with the Epistle to the Ephesians. Once English lessons are available, they will appear here.
-                  </p>
+                <div className="bg-white border border-black/10 rounded-2xl p-8 text-center text-base text-[#090023]">
+                  No lessons have been published yet.
                 </div>
               )}
 
               {!loading && lessons.length > 0 && filteredLessons.length === 0 && (
                 <div className="bg-white border border-black/10 rounded-2xl p-10 text-center space-y-2">
                   <p className="text-base font-bold text-[#090023]">
-                    No lessons matched your search.
+                    No lessons in this category yet.
                   </p>
                   <p className="text-base text-[#090023]">
-                    Try another search term or select a series in the tree on the left.
+                    Click on another series in the tree on the left.
                   </p>
                 </div>
               )}
@@ -466,7 +536,7 @@ function EnglishStudioIndexPage() {
         </div>
       </section>
 
-      {/* LOGIN POPUP MODAL */}
+      {/* LOGIN MODAL */}
       {showLoginModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
           <div className="relative max-w-lg w-full max-h-[90vh] overflow-y-auto">
@@ -478,7 +548,20 @@ function EnglishStudioIndexPage() {
             >
               <X className="size-4" />
             </button>
-            <StudionAuthCard lang="en" />
+            <StudionAuthCard
+              lang="en"
+              redirectTo={loginRedirectUrl}
+              defaultMode={loginDefaultMode}
+              onSuccess={() => {
+                setShowLoginModal(false);
+                if (targetLessonSlug) {
+                  navigate({
+                    to: "/en/studio/$slug",
+                    params: { slug: targetLessonSlug },
+                  });
+                }
+              }}
+            />
           </div>
         </div>
       )}
