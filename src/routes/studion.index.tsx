@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useMemo, useEffect } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/lib/supabase";
@@ -14,7 +14,6 @@ import {
 } from "@/lib/studion";
 import { StudionAuthCard } from "@/components/StudionAuthCard";
 import {
-  Search,
   ChevronRight,
   ChevronDown,
   CheckCircle2,
@@ -28,7 +27,13 @@ export const Route = createFileRoute("/studion/")({
   component: StudionIndexPage,
 });
 
-const KORT = [
+interface InfoKort {
+  etikett: string;
+  rubrik?: string;
+  stycken: string[];
+}
+
+const VANSTER_KORT: InfoKort[] = [
   {
     etikett: "IDÉ & INRIKTNING",
     rubrik: "En dynamisk skola i eget tempo",
@@ -37,6 +42,24 @@ const KORT = [
       "Målet är en fördjupning för dig som har en genuin hunger och vill överlåta dig till Skriften.",
     ],
   },
+  {
+    etikett: "PERSONLIGT STUDIERUM",
+    rubrik: "Garanterad säkerhet, integritet & trygghet",
+    stycken: [
+      "Med inloggning via Google eller e-post och lösenord får du ett privat och intimt digitalt studierum. Där kan du bocka av avklarade lektioner och hålla koll på din egen studieprocess, helt skyddat.",
+      "Första lektionen i varje brev är öppen och sökbar på Google – resten kräver inloggning.",
+    ],
+  },
+  {
+    etikett: "FINANSIERING",
+    rubrik: "Ge av hjärtat",
+    stycken: [
+      "Varje lektion är 100 % reklamfri och kostnadsfri utan betalvägg, med möjlighet till frivilliga donationer.",
+    ],
+  },
+];
+
+const HOGER_KORT: InfoKort[] = [
   {
     etikett: "METODIK & PEDAGOGIK",
     rubrik: "Old school med ny teknik",
@@ -53,33 +76,42 @@ const KORT = [
     ],
   },
   {
-    etikett: "PERSONLIGT STUDIERUM",
-    rubrik: "Garanterad säkerhet, integritet & Trygghet",
-    stycken: [
-      "Med inloggning via Google eller e-post och lösenord får du ett privat och intimt digitalt studierum. Där kan du bocka av avklarade lektioner och hålla koll på din egen studieprocess, helt skyddat.",
-      "Första lektionen i varje brev är öppen och sökbar på Google – resten kräver inloggning.",
-    ],
-  },
-  {
-    etikett: "FINANSIERING",
-    rubrik: "Ge av hjärtat",
-    stycken: [
-      "Varje lektion är 100 % reklamfri och kostnadsfri utan betalvägg, med möjlighet till frivilliga donationer.",
-    ],
+    etikett: "SERIER & LEKTIONER",
+    stycken: ["Nya lektioner publiceras löpande i kategoriträdet nedan."],
   },
 ];
 
+interface StudentProfile {
+  namn: string;
+  elevnummer: string | null;
+}
+
 function StudionIndexPage() {
+  const navigate = useNavigate();
   const [lektioner, setLektioner] = useState<StudionLektionRow[]>([]);
   const [laddar, setLaddar] = useState(true);
-  const [sokord, setSokord] = useState("");
   const [valdKategori, setValdKategori] = useState<string | null>(null);
   const [oppnadeNoder, setOppnadeNoder] = useState<string[]>(["efesierbrevet"]);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [studentProfile, setStudentProfile] = useState<StudentProfile | null>(null);
   const [avbockadeIds, setAvbockadeIds] = useState<string[]>([]);
+
   const [visaLoginModal, setVisaLoginModal] = useState(false);
+  const [loginDefaultMode, setLoginDefaultMode] = useState<"signup" | "login">("signup");
+  const [targetLessonSlug, setTargetLessonSlug] = useState<string | null>(null);
+
+  async function loadStudentProfile(uid: string) {
+    const { data } = await supabase
+      .from("studion_studenter")
+      .select("namn, elevnummer")
+      .eq("id", uid)
+      .maybeSingle();
+    if (data) {
+      setStudentProfile(data as StudentProfile);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -96,6 +128,7 @@ function StudionIndexPage() {
       if (data.user) {
         setUserId(data.user.id);
         setUserEmail(data.user.email ?? null);
+        loadStudentProfile(data.user.id);
         const synced = await syncLocalChecksToUser(data.user.id);
         if (active) setAvbockadeIds(synced);
       } else {
@@ -110,11 +143,13 @@ function StudionIndexPage() {
           setUserId(session.user.id);
           setUserEmail(session.user.email ?? null);
           setVisaLoginModal(false);
+          loadStudentProfile(session.user.id);
           const synced = await syncLocalChecksToUser(session.user.id);
           if (active) setAvbockadeIds(synced);
         } else {
           setUserId(null);
           setUserEmail(null);
+          setStudentProfile(null);
           setAvbockadeIds(getLocalCheckedIds());
         }
       }
@@ -159,19 +194,26 @@ function StudionIndexPage() {
     await supabase.auth.signOut();
   }
 
+  function oppnaLogin(lessonSlug: string | null, defaultTab: "signup" | "login") {
+    setTargetLessonSlug(lessonSlug);
+    setLoginDefaultMode(defaultTab);
+    setVisaLoginModal(true);
+  }
+
   const filtreradeLektioner = useMemo(() => {
     return lektioner.filter((lek) => {
-      const q = sokord.trim().toLowerCase();
-      const matcharSok =
-        q === "" ||
-        lek.titel.toLowerCase().includes(q) ||
-        (lek.tema ?? "").toLowerCase().includes(q) ||
-        (lek.beskrivning ?? "").toLowerCase().includes(q);
-
-      const matcharKategori = !valdKategori || lek.kategori_id === valdKategori;
-      return matcharSok && matcharKategori;
+      return !valdKategori || lek.kategori_id === valdKategori;
     });
-  }, [lektioner, sokord, valdKategori]);
+  }, [lektioner, valdKategori]);
+
+  const nastaOavklarad = useMemo(() => {
+    return filtreradeLektioner.find((l) => !avbockadeIds.includes(l.id)) ?? null;
+  }, [filtreradeLektioner, avbockadeIds]);
+
+  const ovrigaLektioner = useMemo(() => {
+    if (!nastaOavklarad) return filtreradeLektioner;
+    return filtreradeLektioner.filter((l) => l.id !== nastaOavklarad.id);
+  }, [filtreradeLektioner, nastaOavklarad]);
 
   function renderaTrad(noder: StudionKategoriNod[]) {
     return (
@@ -222,9 +264,142 @@ function StudionIndexPage() {
     );
   }
 
+  function renderInfoKort(kort: InfoKort) {
+    return (
+      <div
+        key={kort.etikett}
+        className="bg-white border border-black/10 rounded-2xl p-7 sm:p-8 shadow-xs space-y-3"
+      >
+        <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-3 py-1 rounded-full inline-block">
+          {kort.etikett}
+        </span>
+        {kort.rubrik && (
+          <h2 className="text-xl sm:text-2xl font-bold text-[#090023] pt-1">
+            {kort.rubrik}
+          </h2>
+        )}
+        <div className="space-y-3 pt-1">
+          {kort.stycken.map((stycke, i) => (
+            <p key={i} className="text-base text-[#090023] leading-relaxed">
+              {stycke}
+            </p>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function renderLektionKort(lek: StudionLektionRow, arNasta = false) {
+    const arAvklarad = avbockadeIds.includes(lek.id);
+    const arLast = !lek.ar_oppen && !userId;
+
+    const kortInnehall = (
+      <>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#090023] group-hover:underline">
+          {lek.titel}
+        </h2>
+        {lek.tema && <p className="text-sm italic text-[#090023]/80">{lek.tema}</p>}
+        {lek.beskrivning && (
+          <p className="text-base text-[#090023] leading-relaxed">{lek.beskrivning}</p>
+        )}
+        <div className="pt-2 flex justify-end">
+          <span className="font-bold text-[#090023] flex items-center gap-1 uppercase tracking-wider text-[11px]">
+            {arLast ? "LOGGA IN FÖR ATT ÖPPNA" : "ÖPPNA LEKTION"}{" "}
+            <ChevronRight className="size-3.5" />
+          </span>
+        </div>
+      </>
+    );
+
+    return (
+      <div
+        key={lek.id}
+        className={`bg-white rounded-2xl p-6 sm:p-7 shadow-xs transition-all space-y-4 ${
+          arNasta
+            ? "border-2 border-[#090023]"
+            : "border border-black/10 hover:border-[#090023]"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {arNasta && (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#F9F8F5] bg-[#090023] px-2.5 py-0.5 rounded-full">
+                NÄSTA LEKTION
+              </span>
+            )}
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
+              LEKTION {lek.lektion_nr}
+            </span>
+            {lek.varaktighet && (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
+                {lek.varaktighet}
+              </span>
+            )}
+            {lek.ar_oppen ? (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#FFA8CD]/50 px-2.5 py-0.5 rounded-full">
+                ÖPPEN LEKTION
+              </span>
+            ) : (
+              arLast && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
+                  <Lock className="size-3" /> KRÄVER INLOGGNING
+                </span>
+              )
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleToggleCheck(lek.id)}
+            className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
+              arAvklarad
+                ? "bg-[#090023] text-[#F9F8F5] border-[#090023]"
+                : "bg-[#f3f0ed] text-[#090023] border-black/10 hover:border-[#090023]"
+            }`}
+          >
+            {arAvklarad ? (
+              <>
+                <CheckCircle2 className="size-3.5" /> Avklarad
+              </>
+            ) : (
+              <>
+                <Circle className="size-3.5" /> Markera som klar
+              </>
+            )}
+          </button>
+        </div>
+
+        {arLast ? (
+          <button
+            type="button"
+            onClick={() => oppnaLogin(lek.slug, "login")}
+            className="block w-full text-left space-y-2 group cursor-pointer"
+          >
+            {kortInnehall}
+          </button>
+        ) : (
+          <Link
+            to="/studion/$slug"
+            params={{ slug: lek.slug }}
+            className="block space-y-2 group"
+          >
+            {kortInnehall}
+          </Link>
+        )}
+      </div>
+    );
+  }
+
   const antalAvklarade = lektioner.filter((l) =>
     avbockadeIds.includes(l.id)
   ).length;
+
+  const loginRedirectUrl =
+    typeof window !== "undefined" && targetLessonSlug
+      ? `${window.location.origin}/studion/${targetLessonSlug}`
+      : typeof window !== "undefined"
+        ? `${window.location.origin}/studion`
+        : "";
 
   return (
     <SiteLayout>
@@ -243,7 +418,7 @@ function StudionIndexPage() {
         </div>
       </section>
 
-      {/* 2. INLEDNINGSTEXT & DE FEM KORTEN */}
+      {/* 2. INLEDNINGSTEXT & DE SEX KORTEN */}
       <section className="py-16 md:py-20 px-6 max-w-6xl mx-auto font-serif space-y-14">
         <div className="max-w-3xl mx-auto text-center space-y-5 text-base sm:text-lg leading-relaxed text-[#090023]">
           <p>
@@ -254,43 +429,32 @@ function StudionIndexPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-6 gap-6">
-          {KORT.map((kort, index) => (
-            <div
-              key={kort.etikett}
-              className={`bg-white border border-black/10 rounded-2xl p-7 sm:p-8 shadow-xs space-y-3 ${
-                index < 3 ? "lg:col-span-2" : "lg:col-span-3"
-              }`}
-            >
-              <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-3 py-1 rounded-full inline-block">
-                {kort.etikett}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#090023] pt-1">
-                {kort.rubrik}
-              </h2>
-              <div className="space-y-3 pt-1">
-                {kort.stycken.map((stycke, i) => (
-                  <p key={i} className="text-base text-[#090023] leading-relaxed">
-                    {stycke}
-                  </p>
-                ))}
-              </div>
-            </div>
-          ))}
+        {/* De 6 korten i två kolumner anpassade efter innehållets höjd */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <div className="space-y-6">{VANSTER_KORT.map(renderInfoKort)}</div>
+          <div className="space-y-6">{HOGER_KORT.map(renderInfoKort)}</div>
         </div>
 
-        {/* 3. STUDIERUM, SÖK & KATEGORITRÄD */}
+        {/* 3. STUDIERUM & KATEGORITRÄD */}
         <div className="pt-6 border-t border-black/10 space-y-8">
-          {/* Statusrad för personligt studierum */}
           <div className="bg-white border border-black/10 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full inline-block">
-                DITT STUDIERUM
-              </span>
+              <h2 className="text-lg sm:text-xl font-bold text-[#090023]">
+                Välkommen till din studio
+                {studentProfile?.namn ? `, ${studentProfile.namn}` : ""}
+              </h2>
               <p className="text-sm text-[#090023]">
-                {userId
-                  ? `Inloggad som ${userEmail} · ${antalAvklarade} av ${lektioner.length} lektioner avklarade`
-                  : `Ej inloggad (avbockningar sparas lokalt i din webbläsare) · ${antalAvklarade} av ${lektioner.length} avklarade`}
+                {userId ? (
+                  <>
+                    Inloggad som {userEmail}
+                    {studentProfile?.elevnummer
+                      ? ` · Elevnr ${studentProfile.elevnummer}`
+                      : ""}{" "}
+                    · {antalAvklarade} av {lektioner.length} lektioner avklarade
+                  </>
+                ) : (
+                  `Ej inloggad (avbockningar sparas lokalt i din webbläsare) · ${antalAvklarade} av ${lektioner.length} avklarade`
+                )}
               </p>
             </div>
 
@@ -305,24 +469,12 @@ function StudionIndexPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => setVisaLoginModal(true)}
+                onClick={() => oppnaLogin(null, "signup")}
                 className="px-5 py-2.5 rounded-xl bg-[#090023] hover:bg-black text-xs font-bold uppercase tracking-wider text-[#F9F8F5] cursor-pointer transition-colors"
               >
                 Logga in / Skapa konto
               </button>
             )}
-          </div>
-
-          {/* Sökruta */}
-          <div className="max-w-xl mx-auto relative">
-            <Search className="size-5 text-[#090023] absolute left-4 top-3.5" />
-            <input
-              type="text"
-              value={sokord}
-              onChange={(e) => setSokord(e.target.value)}
-              placeholder="Sök på brev, lektionstitel eller tema..."
-              className="w-full h-12 pl-12 pr-4 bg-white text-[#090023] rounded-2xl text-xs font-medium outline-none border border-black/10 shadow-xs focus:ring-2 focus:ring-[#090023]"
-            />
           </div>
 
           {/* Kategoriträd + Lektionslista */}
@@ -356,106 +508,22 @@ function StudionIndexPage() {
                 </span>
               </div>
 
-              {filtreradeLektioner.map((lek) => {
-                const arAvklarad = avbockadeIds.includes(lek.id);
-                const arLast = !lek.ar_oppen && !userId;
-
-                return (
-                  <div
-                    key={lek.id}
-                    className="bg-white border border-black/10 rounded-2xl p-6 sm:p-7 shadow-xs hover:border-[#090023] transition-all space-y-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
-                          LEKTION {lek.lektion_nr}
-                        </span>
-                        {lek.varaktighet && (
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
-                            {lek.varaktighet}
-                          </span>
-                        )}
-                        {lek.ar_oppen ? (
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#FFA8CD]/50 px-2.5 py-0.5 rounded-full">
-                            ÖPPEN LEKTION
-                          </span>
-                        ) : (
-                          arLast && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-2.5 py-0.5 rounded-full">
-                              <Lock className="size-3" /> KRÄVER INLOGGNING
-                            </span>
-                          )
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleToggleCheck(lek.id)}
-                        className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
-                          arAvklarad
-                            ? "bg-[#090023] text-[#F9F8F5] border-[#090023]"
-                            : "bg-[#f3f0ed] text-[#090023] border-black/10 hover:border-[#090023]"
-                        }`}
-                      >
-                        {arAvklarad ? (
-                          <>
-                            <CheckCircle2 className="size-3.5" /> Avklarad
-                          </>
-                        ) : (
-                          <>
-                            <Circle className="size-3.5" /> Markera som klar
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <Link
-                      to="/studion/$slug"
-                      params={{ slug: lek.slug }}
-                      className="block space-y-2 group"
-                    >
-                      <h2 className="text-xl sm:text-2xl font-bold text-[#090023] group-hover:underline">
-                        {lek.titel}
-                      </h2>
-                      {lek.tema && (
-                        <p className="text-sm italic text-[#090023]/80">{lek.tema}</p>
-                      )}
-                      {lek.beskrivning && (
-                        <p className="text-base text-[#090023] leading-relaxed">
-                          {lek.beskrivning}
-                        </p>
-                      )}
-                      <div className="pt-2 flex justify-end">
-                        <span className="font-bold text-[#090023] flex items-center gap-1 uppercase tracking-wider text-[11px]">
-                          ÖPPNA LEKTION <ChevronRight className="size-3.5" />
-                        </span>
-                      </div>
-                    </Link>
-                  </div>
-                );
-              })}
+              {nastaOavklarad && renderLektionKort(nastaOavklarad, true)}
+              {ovrigaLektioner.map((lek) => renderLektionKort(lek, false))}
 
               {!laddar && lektioner.length === 0 && (
-                <div className="bg-[#f3f0ed] border border-black/10 rounded-3xl p-8 sm:p-10 text-center space-y-3">
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-white px-3.5 py-1.5 rounded-full border border-black/10 inline-block">
-                    SERIER &amp; LEKTIONER
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#090023] pt-1">
-                    Första serien förbereds
-                  </h2>
-                  <p className="text-base text-[#090023] max-w-xl mx-auto leading-relaxed">
-                    Lektionerna publiceras löpande med start i Efesierbrevet. När den första lektionen läggs upp i databasen visas den direkt här.
-                  </p>
+                <div className="bg-white border border-black/10 rounded-2xl p-8 text-center text-base text-[#090023]">
+                  Inga lektioner har publicerats ännu.
                 </div>
               )}
 
               {!laddar && lektioner.length > 0 && filtreradeLektioner.length === 0 && (
                 <div className="bg-white border border-black/10 rounded-2xl p-10 text-center space-y-2">
                   <p className="text-base font-bold text-[#090023]">
-                    Inga lektioner matchade din sökning.
+                    Inga lektioner finns i denna kategori ännu.
                   </p>
                   <p className="text-base text-[#090023]">
-                    Prova ett annat sökord eller klicka på en serie i trädet till vänster.
+                    Klicka på en annan serie i trädet till vänster.
                   </p>
                 </div>
               )}
@@ -476,7 +544,20 @@ function StudionIndexPage() {
             >
               <X className="size-4" />
             </button>
-            <StudionAuthCard lang="sv" />
+            <StudionAuthCard
+              lang="sv"
+              redirectTo={loginRedirectUrl}
+              defaultMode={loginDefaultMode}
+              onSuccess={() => {
+                setVisaLoginModal(false);
+                if (targetLessonSlug) {
+                  navigate({
+                    to: "/studion/$slug",
+                    params: { slug: targetLessonSlug },
+                  });
+                }
+              }}
+            />
           </div>
         </div>
       )}
