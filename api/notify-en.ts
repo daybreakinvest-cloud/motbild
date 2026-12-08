@@ -1,3 +1,14 @@
+import { createClient } from "@supabase/supabase-js";
+
+function escapeHtml(value: string): string {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Only POST is allowed' });
@@ -119,6 +130,159 @@ export default async function handler(req: any, res: any) {
       });
 
       return res.status(200).json({ success: true });
+    }
+
+    // 3. STUDIO BIBLE SCHOOL REGISTRATION (ENGLISH)
+    if (typ === 'STUDION_REGISTRERING') {
+      const supabaseUrl =
+        process.env.VITE_SUPABASE_URL || 'https://mcglpgfmyqscmemeszgd.supabase.co';
+      const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+      if (!serviceRoleKey) {
+        return res.status(500).json({ error: 'Server configuration key missing.' });
+      }
+
+      const cleanFornamn = String(data?.fornamn || '').trim();
+      const cleanEfternamn = String(data?.efternamn || '').trim();
+      const fullName =
+        String(data?.namn || `${cleanFornamn} ${cleanEfternamn}`).trim() || cleanFornamn;
+      const cleanEmail = String(data?.epost || '').trim().toLowerCase();
+      const password = String(data?.losenord || '');
+      const targetRedirect =
+        String(data?.redirectTo || '').trim() || 'https://www.motbild.se/en/studio';
+
+      if (!cleanFornamn || !cleanEmail || password.length < 6) {
+        return res.status(400).json({
+          error: 'Please enter your name, email address, and a password of at least 6 characters.',
+        });
+      }
+
+      const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+      const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
+        type: 'signup',
+        email: cleanEmail,
+        password,
+        options: {
+          redirectTo: targetRedirect,
+          data: {
+            namn: fullName,
+            full_name: fullName,
+            fornamn: cleanFornamn,
+            efternamn: cleanEfternamn,
+          },
+        },
+      });
+
+      if (linkError || !linkData?.user || !linkData?.properties?.action_link) {
+        const msg = String(linkError?.message || '').toLowerCase();
+        if (msg.includes('already') || msg.includes('registered') || msg.includes('exists')) {
+          return res.status(400).json({
+            error:
+              'An account with this email address already exists. Please try signing in under the Sign in tab.',
+          });
+        }
+        return res.status(400).json({
+          error: linkError?.message || 'Could not create study account.',
+        });
+      }
+
+      const userId = linkData.user.id;
+      const actionLink = linkData.properties.action_link;
+
+      let { data: studentRow } = await supabase
+        .from('studion_studenter')
+        .select('namn, elevnummer')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (!studentRow) {
+        const { data: insertedRow } = await supabase
+          .from('studion_studenter')
+          .insert({ id: userId, namn: fullName })
+          .select('namn, elevnummer')
+          .maybeSingle();
+        studentRow = insertedRow;
+      } else if (!studentRow.namn) {
+        await supabase
+          .from('studion_studenter')
+          .update({ namn: fullName })
+          .eq('id', userId);
+      }
+
+      const rawNr = studentRow?.elevnummer;
+      const elevnummer = rawNr ? String(rawNr).padStart(4, '0') : '0001';
+      const safeFornamn = escapeHtml(cleanFornamn);
+      const safeFullName = escapeHtml(fullName);
+      const safeEmail = escapeHtml(cleanEmail);
+
+      // Welcome and confirmation email to student
+      const resStudent = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': apiKey,
+          'Content-Type': 'application/json',
+          'accept': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'Motbild Studio', email: 'support@motbild.se' },
+          to: [{ email: cleanEmail, name: fullName }],
+          subject: `Welcome to The Studio Bible School, ${cleanFornamn} – confirm your account (Student No. ${elevnummer})`,
+          htmlContent: `
+            <div style="font-family: Georgia, serif; color: #090023; line-height: 1.65; max-width: 600px; margin: 0 auto; padding: 24px;">
+              <p>Hello ${safeFornamn},</p>
+              <p>How wonderful that you have enrolled in The Studio Bible School. This is a place for those who seek genuine depth and want to pause before Scripture at their own pace.</p>
+              <p>You are now registered as a student with us with your personal student number: <strong>${elevnummer}</strong>.</p>
+              <p>To unlock everything, simply confirm your email address by clicking below. You will then be signed in automatically and taken straight into the teaching and your studio:</p>
+              <p style="margin: 28px 0;">
+                <a href="${actionLink}" style="display: inline-block; background-color: #090023; color: #F9F8F5; text-decoration: none; padding: 14px 24px; border-radius: 10px; font-weight: bold; font-size: 14px;">
+                  Confirm your account and go to your studio
+                </a>
+              </p>
+              <p>The next time you visit The Studio, you can simply sign in with either your email address and password or with Google.</p>
+              <p>Warmly welcome—we’ll see you inside!</p>
+              <p style="margin-top: 24px;">
+                All the best,<br/>
+                <strong>Peter Abramsgård</strong><br/>
+                Motbild – Biblical Unitarian Network<br/>
+                support@motbild.se
+              </p>
+            </div>
+          `,
+        }),
+      });
+
+      if (!resStudent.ok) {
+        await supabase.auth.admin.deleteUser(userId);
+        return res.status(500).json({
+          error: 'Could not send the welcome email. Please try again shortly.',
+        });
+      }
+
+      // Admin notification to support@motbild.se
+      await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': apiKey,
+          'Content-Type': 'application/json',
+          'accept': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'Motbild System', email: 'support@motbild.se' },
+          to: [{ email: 'support@motbild.se', name: 'Motbild Admin' }],
+          subject: `🎓 Ny elev i Studion (EN): ${fullName} (Elevnr ${elevnummer})`,
+          htmlContent: `
+            <div style="font-family: sans-serif; color: #090023;">
+              <h3>Ny elev har skrivit in sig i The Studio (Engelska sidan)</h3>
+              <p><strong>Namn:</strong> ${safeFullName}</p>
+              <p><strong>Elevnummer:</strong> ${elevnummer}</p>
+              <p><strong>E-post:</strong> ${safeEmail}</p>
+            </div>
+          `,
+        }),
+      });
+
+      return res.status(200).json({ success: true, elevnummer });
     }
 
     return res.status(400).json({ error: 'Unknown type' });
