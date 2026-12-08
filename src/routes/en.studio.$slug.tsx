@@ -259,7 +259,12 @@ function EnglishStudioLessonPage() {
 
         {isLocked ? (
           <div className="py-4">
-            <StudionAuthCard lang="en" />
+            <StudionAuthCard
+              lang="en"
+              redirectTo={
+                typeof window !== "undefined" ? window.location.href : undefined
+              }
+            />
           </div>
         ) : content ? (
           <>
