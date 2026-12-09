@@ -254,7 +254,7 @@ export function downloadOutlineFile(params: {
 }) {
   const header =
     params.lang === "en"
-      ? `${params.titel}\n${params.tema ? `Theme: ${params.tema}\n` : ""}Motbild – The Studio Bible School\n========================================\n\n`
+      ? `${params.titel}\n${params.tema ? `Theme: ${params.tema}\n` : ""}Motbild – Studion Bible School\n========================================\n\n`
       : `${params.titel}\n${params.tema ? `Tema: ${params.tema}\n` : ""}Motbild – Bibelskolan Studion\n========================================\n\n`;
 
   const blob = new Blob([header + params.outline], {
