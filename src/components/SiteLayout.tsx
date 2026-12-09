@@ -46,12 +46,12 @@ const PAGE_SEO: Record<string, { title: string; description: string }> = {
   "/studion": {
     title: "Bibelskolan Studion | Motbild",
     description:
-      "En öppen, kostnadsfri och reklamfri bibelskola utan låst läroplan – systematiska ljudlektioner genom Nya testamentets brev.",
+      "En öppen, kostnadsfri bibelskola utan låst läroplan – systematiska ljudlektioner genom Nya testamentets brev.",
   },
   "/en/studio": {
     title: "The Studio Bible School | Motbild",
     description:
-      "An open, ad-free Bible school at no cost without a locked curriculum—systematic audio lessons through the New Testament epistles.",
+      "An open Bible school at no cost without a locked curriculum—systematic audio lessons through the New Testament epistles.",
   },
   "/nalsogat": {
     title: "Nålsögat | Motbild",
