@@ -5,7 +5,7 @@ const BASE_URL = "https://www.motbild.se";
 const STATIC_PAIRS = [
   { sv: "/", en: "/en", priority: "1.0" },
   { sv: "/artiklar", en: "/en/articles", priority: "0.9" },
-  { sv: "/studion", en: "/en/studio", priority: "0.9" },
+  { sv: "/studion", en: "/en/studion", priority: "0.9" },
   { sv: "/nalsogat", en: "/en/needleeye", priority: "0.9" },
   { sv: "/om-oss", en: "/en/about", priority: "0.8" },
   { sv: "/debatt", en: "/en/debate", priority: "0.8" },
@@ -133,7 +133,7 @@ export default {
       const hasEn = Boolean(lek.oversatt_till_engelska) && Boolean(lek.slug_en);
 
       if (hasEn && lek.slug_en) {
-        const enUrl = `${BASE_URL}/en/studio/${lek.slug_en}`;
+        const enUrl = `${BASE_URL}/en/studion/${lek.slug_en}`;
         const alts = [
           { lang: "sv", href: svUrl },
           { lang: "en", href: enUrl },
