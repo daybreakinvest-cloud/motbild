@@ -424,7 +424,7 @@ function EnglishStudioLessonPage() {
                   Show your appreciation
                 </h3>
                 <p className="text-base text-[#090023] leading-relaxed">
-                  Every lesson in The Studio is produced independently and without a paywall. A voluntary contribution helps us continue teaching.
+                  The lessons are produced independently, without a paywall. Take the opportunity to make a personal contribution. It helps us to continue producing new material.
                 </p>
               </div>
 
