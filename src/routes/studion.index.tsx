@@ -43,11 +43,13 @@ const VANSTER_KORT: InfoKort[] = [
     ],
   },
   {
-    etikett: "PERSONLIGT STUDIERUM",
+    etikett: "PERSONLIG STUDIO",
     rubrik: "Garanterad säkerhet, integritet & trygghet",
     stycken: [
       "Med inloggning via Google eller e-post och lösenord får du ett privat och intimt digitalt studierum. Där kan du bocka av avklarade lektioner och hålla koll på din egen studieprocess, helt skyddat.",
-      "Första lektionen i varje brev är öppen och sökbar på Google – resten kräver inloggning.",
+      "Första lektionen i varje brev är öppen och sökbar på Google – resten kräver inloggning."
+
+      "Nya lektioner publiceras löpande i kategoriträdet nedan.",
     ],
   },
   {
@@ -76,9 +78,6 @@ const HOGER_KORT: InfoKort[] = [
     ],
   },
   {
-    etikett: "SERIER & LEKTIONER",
-    stycken: ["Nya lektioner publiceras löpande i kategoriträdet nedan."],
-  },
 ];
 
 interface StudentProfile {
