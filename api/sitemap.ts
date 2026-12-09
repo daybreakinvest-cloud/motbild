@@ -6,6 +6,7 @@ const STATIC_PAIRS = [
   { sv: "/", en: "/en", priority: "1.0" },
   { sv: "/artiklar", en: "/en/articles", priority: "0.9" },
   { sv: "/studion", en: "/en/studio", priority: "0.9" },
+  { sv: "/nalsogat", en: "/en/needleeye", priority: "0.9" },
   { sv: "/om-oss", en: "/en/about", priority: "0.8" },
   { sv: "/debatt", en: "/en/debate", priority: "0.8" },
   { sv: "/medarrangor", en: "/en/co-host", priority: "0.8" },
@@ -56,21 +57,27 @@ export default {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const [{ data: articles }, { data: openLessons }] = await Promise.all([
-      supabase
-        .from("artiklar")
-        .select(
-          "slug, slug_en, publicerad_at, reviderad_at, oversatt_till_engelska, oversattningsstatus"
-        )
-        .eq("publicerad", true)
-        .order("publicerad_at", { ascending: false }),
-      supabase
-        .from("studion_lektioner")
-        .select("slug, slug_en, publicerad_at, reviderad_at, oversatt_till_engelska")
-        .eq("publicerad", true)
-        .eq("ar_oppen", true)
-        .order("lektion_nr", { ascending: true }),
-    ]);
+    const [{ data: articles }, { data: openLessons }, { data: sermons }] =
+      await Promise.all([
+        supabase
+          .from("artiklar")
+          .select(
+            "slug, slug_en, publicerad_at, reviderad_at, oversatt_till_engelska, oversattningsstatus"
+          )
+          .eq("publicerad", true)
+          .order("publicerad_at", { ascending: false }),
+        supabase
+          .from("studion_lektioner")
+          .select("slug, slug_en, publicerad_at, reviderad_at, oversatt_till_engelska")
+          .eq("publicerad", true)
+          .eq("ar_oppen", true)
+          .order("lektion_nr", { ascending: true }),
+        supabase
+          .from("nalsogat_predikningar")
+          .select("slug, slug_en, publicerad_at, reviderad_at, oversatt_till_engelska")
+          .eq("publicerad", true)
+          .order("titel", { ascending: true }),
+      ]);
 
     const entries: string[] = [];
 
@@ -127,6 +134,36 @@ export default {
 
       if (hasEn && lek.slug_en) {
         const enUrl = `${BASE_URL}/en/studio/${lek.slug_en}`;
+        const alts = [
+          { lang: "sv", href: svUrl },
+          { lang: "en", href: enUrl },
+          { lang: "x-default", href: svUrl },
+        ];
+        entries.push(
+          buildUrlEntry({ loc: svUrl, lastmod, priority: "0.8", alternates: alts })
+        );
+        entries.push(
+          buildUrlEntry({ loc: enUrl, lastmod, priority: "0.8", alternates: alts })
+        );
+      } else {
+        entries.push(
+          buildUrlEntry({
+            loc: svUrl,
+            lastmod,
+            priority: "0.8",
+            alternates: [{ lang: "sv", href: svUrl }],
+          })
+        );
+      }
+    }
+
+    for (const pred of sermons ?? []) {
+      const svUrl = `${BASE_URL}/nalsogat/${pred.slug}`;
+      const lastmod = pred.reviderad_at || pred.publicerad_at || null;
+      const hasEn = Boolean(pred.oversatt_till_engelska) && Boolean(pred.slug_en);
+
+      if (hasEn && pred.slug_en) {
+        const enUrl = `${BASE_URL}/en/needleeye/${pred.slug_en}`;
         const alts = [
           { lang: "sv", href: svUrl },
           { lang: "en", href: enUrl },
