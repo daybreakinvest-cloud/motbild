@@ -227,11 +227,11 @@ export default async function handler(req: any, res: any) {
         body: JSON.stringify({
           sender: { name: 'Motbild Studio', email: 'support@motbild.se' },
           to: [{ email: cleanEmail, name: fullName }],
-          subject: `Welcome to The Studio Bible School, ${cleanFornamn} – confirm your account (Student No. ${elevnummer})`,
+          subject: `Welcome to Studion Bible School, ${cleanFornamn} – confirm your account (Student No. ${elevnummer})`,
           htmlContent: `
             <div style="font-family: Georgia, serif; color: #090023; line-height: 1.65; max-width: 600px; margin: 0 auto; padding: 24px;">
               <p>Hello ${safeFornamn},</p>
-              <p>How wonderful that you have enrolled in The Studio Bible School. This is a place for those who seek genuine depth and want to pause before Scripture at their own pace.</p>
+              <p>How wonderful that you have enrolled in Studion Bible School. This is a place for those who seek genuine depth and want to pause before Scripture at their own pace.</p>
               <p>You are now registered as a student with us with your personal student number: <strong>${elevnummer}</strong>.</p>
               <p>To unlock everything, simply confirm your email address by clicking below. You will then be signed in automatically and taken straight into the teaching and your studio:</p>
               <p style="margin: 28px 0;">
