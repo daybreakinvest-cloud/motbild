@@ -132,7 +132,7 @@ function ArtiklarIndexPage() {
             Kritik av metod, texttrohet, logik och grundtextreferenser är välkommen. Att enbart hänvisa till annan samfundstradition eller dogmatiska formler tillför inget och beaktas inte.
           </p>
           <p>
-            Texterna vill utmana läsaren att se bortom motiverat tänkande som hindrar Skriftens egen röst. Nederst kan du betygsätta undersökningen (1-5) och lämna ett kort omdöme om dess sakliga kvalitet.
+            Texterna vill utmana läsaren att se bortom motiverat tänkande som hindrar Skriftens egen röst. Nedan kan du betygsätta undersökningen (1-5) och lämna ett kort omdöme om dess sakliga kvalitet.
           </p>
           <p>
             Varje artikel produceras oberoende och kräver omfattande forskning och skrivande. Vill du stödja fortsatt fördjupning och publicering finns möjlighet till ett personligt bidrag i anslutning till varje artikel.
