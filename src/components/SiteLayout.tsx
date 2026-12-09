@@ -7,7 +7,7 @@ const BASE_URL = "https://www.motbild.se";
 const SV_TO_EN: Record<string, string> = {
   "/": "/en",
   "/artiklar": "/en/articles",
-  "/studion": "/en/studio",
+  "/studion": "/en/studion",
   "/nalsogat": "/en/needleeye",
   "/om-oss": "/en/about",
   "/debatt": "/en/debate",
@@ -143,7 +143,7 @@ function getTargetPaths(pathname: string) {
     if (clean.startsWith("/en/articles/")) {
       return { isEnglish: true, svPath: "/artiklar", enPath: clean };
     }
-    if (clean.startsWith("/en/studio/")) {
+    if (clean.startsWith("/en/studion/")) {
       return { isEnglish: true, svPath: "/studion", enPath: clean };
     }
     if (clean.startsWith("/en/needleeye/")) {
@@ -160,7 +160,7 @@ function getTargetPaths(pathname: string) {
     return { isEnglish: false, svPath: clean, enPath: "/en/articles" };
   }
   if (clean.startsWith("/studion/")) {
-    return { isEnglish: false, svPath: clean, enPath: "/en/studio" };
+    return { isEnglish: false, svPath: clean, enPath: "/en/studion" };
   }
   if (clean.startsWith("/nalsogat/")) {
     return { isEnglish: false, svPath: clean, enPath: "/en/needleeye" };
@@ -273,7 +273,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
 
   const homePath = isEnglish ? "/en" : "/";
   const articlesPath = isEnglish ? "/en/articles" : "/artiklar";
-  const studioPath = isEnglish ? "/en/studio" : "/studion";
+  const studioPath = isEnglish ? "/en/studion" : "/studion";
   const needleeyePath = isEnglish ? "/en/needleeye" : "/nalsogat";
 
   return (
@@ -301,7 +301,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
               to={studioPath as "/"}
               className="hover:underline transition-colors [&.active]:font-bold"
             >
-              {isEnglish ? "Studio" : "Studion"}
+              {isEnglish ? "Studion" : "Studion"}
             </Link>
             <Link
               to={needleeyePath as "/"}
@@ -362,7 +362,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
             onClick={() => setMobileMenuOpen(false)}
             className="block py-1 hover:underline text-[#F9F8F5]"
           >
-            {isEnglish ? "Studio" : "Studion"}
+            {isEnglish ? "Studion" : "Studion"}
           </Link>
           <Link
             to={needleeyePath as "/"}
@@ -393,7 +393,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
               </p>
               <p>
                 <Link to={studioPath as "/"} className="text-[#F9F8F5] hover:underline">
-                  {isEnglish ? "Studio" : "Studion"}
+                  {isEnglish ? "Studion" : "Studion"}
                 </Link>
               </p>
               <p>
