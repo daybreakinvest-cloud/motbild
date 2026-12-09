@@ -8,6 +8,7 @@ const SV_TO_EN: Record<string, string> = {
   "/": "/en",
   "/artiklar": "/en/articles",
   "/studion": "/en/studio",
+  "/nalsogat": "/en/needleeye",
   "/om-oss": "/en/about",
   "/debatt": "/en/debate",
   "/medarrangor": "/en/co-host",
@@ -51,6 +52,16 @@ const PAGE_SEO: Record<string, { title: string; description: string }> = {
     title: "The Studio Bible School | Motbild",
     description:
       "An open, ad-free Bible school at no cost without a locked curriculum—systematic audio lessons through the New Testament epistles.",
+  },
+  "/nalsogat": {
+    title: "Nålsögat | Motbild",
+    description:
+      "Predikningar i ljudformat om att utmana religiösa traditioner och finna verklig frihet och glädje.",
+  },
+  "/en/needleeye": {
+    title: "Needleeye | Motbild",
+    description:
+      "Audio sermons helping you challenge religious traditions and leave behind what lacks lasting value.",
   },
   "/om-oss": {
     title: "Om oss | Motbild",
@@ -135,6 +146,9 @@ function getTargetPaths(pathname: string) {
     if (clean.startsWith("/en/studio/")) {
       return { isEnglish: true, svPath: "/studion", enPath: clean };
     }
+    if (clean.startsWith("/en/needleeye/")) {
+      return { isEnglish: true, svPath: "/nalsogat", enPath: clean };
+    }
     return {
       isEnglish: true,
       svPath: EN_TO_SV[clean] ?? "/",
@@ -147,6 +161,9 @@ function getTargetPaths(pathname: string) {
   }
   if (clean.startsWith("/studion/")) {
     return { isEnglish: false, svPath: clean, enPath: "/en/studio" };
+  }
+  if (clean.startsWith("/nalsogat/")) {
+    return { isEnglish: false, svPath: clean, enPath: "/en/needleeye" };
   }
   return {
     isEnglish: false,
@@ -216,7 +233,9 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
       cleanPath.startsWith("/artiklar/") ||
       cleanPath.startsWith("/en/articles/") ||
       cleanPath.startsWith("/studion/") ||
-      cleanPath.startsWith("/en/studio/");
+      cleanPath.startsWith("/en/studio/") ||
+      cleanPath.startsWith("/nalsogat/") ||
+      cleanPath.startsWith("/en/needleeye/");
 
     if (!isDetailPage) {
       const svUrl = `${BASE_URL}${svPath === "/" ? "" : svPath}`;
@@ -255,6 +274,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
   const homePath = isEnglish ? "/en" : "/";
   const articlesPath = isEnglish ? "/en/articles" : "/artiklar";
   const studioPath = isEnglish ? "/en/studio" : "/studion";
+  const needleeyePath = isEnglish ? "/en/needleeye" : "/nalsogat";
 
   return (
     <div className="min-h-screen bg-[#F9F8F5] text-[#090023] flex flex-col font-serif selection:bg-[#FFA8CD] selection:text-[#090023]">
@@ -282,6 +302,12 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
               className="hover:underline transition-colors [&.active]:font-bold"
             >
               {isEnglish ? "Studio" : "Studion"}
+            </Link>
+            <Link
+              to={needleeyePath as "/"}
+              className="hover:underline transition-colors [&.active]:font-bold"
+            >
+              {isEnglish ? "Needleeye" : "Nålsögat"}
             </Link>
           </nav>
         </div>
@@ -338,6 +364,13 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
           >
             {isEnglish ? "Studio" : "Studion"}
           </Link>
+          <Link
+            to={needleeyePath as "/"}
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-1 hover:underline text-[#F9F8F5]"
+          >
+            {isEnglish ? "Needleeye" : "Nålsögat"}
+          </Link>
         </div>
       )}
 
@@ -361,6 +394,11 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
               <p>
                 <Link to={studioPath as "/"} className="text-[#F9F8F5] hover:underline">
                   {isEnglish ? "Studio" : "Studion"}
+                </Link>
+              </p>
+              <p>
+                <Link to={needleeyePath as "/"} className="text-[#F9F8F5] hover:underline">
+                  {isEnglish ? "Needleeye" : "Nålsögat"}
                 </Link>
               </p>
               <p>
