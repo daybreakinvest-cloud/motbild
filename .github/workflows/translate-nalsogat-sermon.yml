@@ -1,0 +1,357 @@
+name: Auto-translate Nalsogat audio sermons to English
+
+on:
+  workflow_dispatch:
+    inputs:
+      predikan_id:
+        description: "Valfritt prediko-ID (lämna tomt för att ta nästa oöversatta)"
+        required: false
+        type: string
+  repository_dispatch:
+    types: [translate-nalsogat-sermon]
+
+jobs:
+  translate-sermon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ensure FFmpeg is installed
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Translate sermon audio, outline and metadata
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE_ID: ${{ secrets.GEMINI_VOICE_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TARGET_PREDIKAN_ID: ${{ github.event.client_payload.predikan_id || github.event.inputs.predikan_id || '' }}
+        run: |
+          node --input-type=module << 'EOF'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { execSync } from "node:child_process";
+
+          const {
+            GEMINI_API_KEY,
+            GEMINI_VOICE_ID,
+            SUPABASE_URL,
+            SUPABASE_SERVICE_ROLE_KEY,
+            TARGET_PREDIKAN_ID,
+          } = process.env;
+
+          if (!GEMINI_API_KEY || !GEMINI_VOICE_ID || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+            throw new Error("Saknar en eller flera secrets (GEMINI_API_KEY, GEMINI_VOICE_ID, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY).");
+          }
+
+          const sbHeaders = {
+            apikey: SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+            "Content-Type": "application/json",
+          };
+
+          async function sbGet(endpoint) {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, { headers: sbHeaders });
+            if (!res.ok) throw new Error(`Supabase GET fel: ${await res.text()}`);
+            return res.json();
+          }
+
+          async function sbPatch(endpoint, body) {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
+              method: "PATCH",
+              headers: { ...sbHeaders, Prefer: "return=minimal" },
+              body: JSON.stringify(body),
+            });
+            if (!res.ok) throw new Error(`Supabase PATCH fel: ${await res.text()}`);
+          }
+
+          async function withRetry(fn, retries = 3) {
+            for (let attempt = 1; attempt <= retries; attempt++) {
+              try {
+                return await fn();
+              } catch (err) {
+                if (attempt === retries) throw err;
+                await new Promise((r) => setTimeout(r, 3000 * attempt));
+              }
+            }
+          }
+
+          async function callGeminiText(contents, systemInstruction, responseMimeType = "text/plain") {
+            return withRetry(async () => {
+              const res = await fetch(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": GEMINI_API_KEY,
+                  },
+                  body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    contents,
+                    generationConfig: {
+                      temperature: 0.2,
+                      ...(responseMimeType !== "text/plain" ? { responseMimeType } : {}),
+                    },
+                  }),
+                }
+              );
+              if (!res.ok) throw new Error(`Gemini text error: ${await res.text()}`);
+              const data = await res.json();
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (!text) throw new Error(`Tomt svar från Gemini: ${JSON.stringify(data)}`);
+              return text.trim();
+            });
+          }
+
+          async function callGeminiTTS(text) {
+            return withRetry(async () => {
+              const res = await fetch(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": GEMINI_API_KEY,
+                  },
+                  body: JSON.stringify({
+                    contents: [
+                      {
+                        role: "user",
+                        parts: [
+                          {
+                            text,
+                            speechMetadata: {
+                              style: "calm, clear, warm, thoughtful sermon delivery",
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                    generationConfig: {
+                      responseModalities: ["AUDIO"],
+                      speechConfig: {
+                        voiceConfig: {
+                          voice: GEMINI_VOICE_ID,
+                        },
+                      },
+                    },
+                  }),
+                }
+              );
+              if (!res.ok) throw new Error(`Gemini TTS error: ${await res.text()}`);
+              const data = await res.json();
+              const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+              if (!b64) throw new Error(`Inget ljud i TTS-svar: ${JSON.stringify(data)}`);
+              return Buffer.from(b64, "base64");
+            });
+          }
+
+          function splitTextIntoChunks(text, maxLen = 2800) {
+            const sentences = text.split(/(?<=[.!?])\s+/);
+            const chunks = [];
+            let current = "";
+            for (const s of sentences) {
+              if ((current + " " + s).trim().length > maxLen && current.length > 0) {
+                chunks.push(current.trim());
+                current = s;
+              } else {
+                current = (current + " " + s).trim();
+              }
+            }
+            if (current.trim()) chunks.push(current.trim());
+            return chunks;
+          }
+
+          // 1. Hämta predikan att översätta
+          let predikningar = [];
+          if (TARGET_PREDIKAN_ID) {
+            predikningar = await sbGet(`nalsogat_predikningar?id=eq.${encodeURIComponent(TARGET_PREDIKAN_ID)}&select=*`);
+          } else {
+            predikningar = await sbGet(`nalsogat_predikningar?publicerad=eq.true&oversatt_till_engelska=eq.false&order=created_at.asc&limit=1&select=*`);
+          }
+
+          if (!predikningar.length) {
+            console.log("Ingen predikan att översätta.");
+            process.exit(0);
+          }
+
+          const pred = predikningar[0];
+          const innehallRows = await sbGet(`nalsogat_predikan_innehall?predikan_id=eq.${pred.id}&select=*`);
+          if (!innehallRows.length || !innehallRows[0].audio_url) {
+            throw new Error(`Predikan ${pred.id} saknar audio_url i nalsogat_predikan_innehall.`);
+          }
+          const innehall = innehallRows[0];
+
+          const amneRows = await sbGet(`nalsogat_amnen?id=eq.${pred.amne_id}&select=*`);
+          const amne = amneRows[0] || null;
+
+          // 2. Ladda ner svenskt ljud och dela i 7-minuterssegment
+          const workDir = "/tmp/nalsogat-work";
+          fs.mkdirSync(workDir, { recursive: true });
+          const srcPath = path.join(workDir, "source_audio");
+
+          const audioRes = await fetch(innehall.audio_url);
+          if (!audioRes.ok) throw new Error(`Kunde inte hämta ljudfil: ${audioRes.status}`);
+          fs.writeFileSync(srcPath, Buffer.from(await audioRes.arrayBuffer()));
+
+          execSync(
+            `ffmpeg -y -i "${srcPath}" -f segment -segment_time 420 -ac 1 -ar 24000 -b:a 64k "${workDir}/seg_%03d.mp3"`,
+            { stdio: "inherit" }
+          );
+
+          const segments = fs
+            .readdirSync(workDir)
+            .filter((f) => f.startsWith("seg_") && f.endsWith(".mp3"))
+            .sort();
+
+          // 3. Översätt varje ljudsegment till naturligt engelskt talmanus
+          const translatedParts = [];
+          let previousTail = "";
+
+          for (let i = 0; i < segments.length; i++) {
+            const segBytes = fs.readFileSync(path.join(workDir, segments[i])).toString("base64");
+            const contextNote = previousTail
+              ? `Previous segment ended with: "${previousTail}". Continue seamlessly without repeating it.`
+              : "This is the start of the sermon.";
+
+            const englishTranscript = await callGeminiText(
+              [
+                {
+                  role: "user",
+                  parts: [
+                    {
+                      inlineData: {
+                        mimeType: "audio/mp3",
+                        data: segBytes,
+                      },
+                    },
+                    {
+                      text: `${contextNote}\n\nListen carefully to the full Swedish sermon audio segment and translate all spoken content faithfully into clear, natural, publication-grade English spoken prose suitable for reading aloud. Preserve theological precision and exact Scripture references. Output ONLY the spoken English text—no headings, no commentary, no timestamps.`,
+                    },
+                  ],
+                },
+              ],
+              "You are an expert theological translator translating Swedish biblical sermons into natural spoken English."
+            );
+
+            translatedParts.push(englishTranscript);
+            previousTail = englishTranscript.slice(-250);
+            console.log(`Translated segment ${i + 1}/${segments.length}`);
+          }
+
+          const fullEnglishSpeech = translatedParts.join("\n\n");
+
+          // 4. Översätt metadata (+ ämne och svensk outline om de saknas)
+          const hasSvOutline = Boolean(innehall.outline && innehall.outline.trim());
+          const hasAmneEn = Boolean(amne?.namn_en && amne.namn_en.trim());
+
+          const metaJsonRaw = await callGeminiText(
+            [
+              {
+                role: "user",
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      titel: pred.titel,
+                      tema: pred.tema || "",
+                      beskrivning: pred.beskrivning || "",
+                      slug: pred.slug,
+                      amne_namn: amne?.namn || "",
+                      sv_outline: hasSvOutline ? innehall.outline : "",
+                      full_english_transcript_for_outline: fullEnglishSpeech.slice(0, 120000),
+                    }),
+                  },
+                ],
+              },
+            ],
+            `Return a valid JSON object with these exact keys:
+          - "slug_en": URL-friendly lowercase ASCII slug in English (only a-z, 0-9, hyphens)
+          - "titel_en": Academic English translation of "titel" (sentence case)
+          - "tema_en": Academic English translation of "tema" (empty string if input was empty)
+          - "beskrivning_en": Academic English translation of "beskrivning" (empty string if input was empty)
+          - "amne_namn_en": English translation of "amne_namn" (empty string if input was empty)
+          - "outline_sv": If "sv_outline" was non-empty, return it unchanged. Otherwise generate a clear, structured Swedish study guide/outline from the sermon transcript.
+          - "outline_en": Clear, structured English study guide/outline matching "outline_sv".`,
+            "application/json"
+          );
+
+          const meta = JSON.parse(metaJsonRaw);
+          const cleanSlugEn = String(meta.slug_en || `${pred.slug}-en`)
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+
+          // 5. Skapa engelskt ljud i bitar med din egen röst och sy ihop till MP3
+          const speechChunks = splitTextIntoChunks(fullEnglishSpeech, 2800);
+          const wavListPath = path.join(workDir, "wav_list.txt");
+          const wavEntries = [];
+
+          for (let i = 0; i < speechChunks.length; i++) {
+            const wavBuf = await callGeminiTTS(speechChunks[i]);
+            const wavFile = path.join(workDir, `en_chunk_${String(i).padStart(3, "0")}.wav`);
+            fs.writeFileSync(wavFile, wavBuf);
+            wavEntries.push(`file '${wavFile}'`);
+            console.log(`Generated TTS chunk ${i + 1}/${speechChunks.length}`);
+          }
+
+          fs.writeFileSync(wavListPath, wavEntries.join("\n"));
+          const finalMp3Path = path.join(workDir, `${cleanSlugEn}.mp3`);
+          execSync(
+            `ffmpeg -y -f concat -safe 0 -i "${wavListPath}" -ac 1 -ar 44100 -b:a 96k "${finalMp3Path}"`,
+            { stdio: "inherit" }
+          );
+
+          // 6. Ladda upp engelsk MP3 till Supabase Storage (nalsogat-audio)
+          const storageObjectPath = `en/${cleanSlugEn}.mp3`;
+          const mp3Buffer = fs.readFileSync(finalMp3Path);
+
+          const uploadRes = await fetch(
+            `${SUPABASE_URL}/storage/v1/object/nalsogat-audio/${storageObjectPath}`,
+            {
+              method: "POST",
+              headers: {
+                apikey: SUPABASE_SERVICE_ROLE_KEY,
+                Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+                "Content-Type": "audio/mpeg",
+                "x-upsert": "true",
+              },
+              body: mp3Buffer,
+            }
+          );
+
+          if (!uploadRes.ok) {
+            throw new Error(`Storage upload fel: ${await uploadRes.text()}`);
+          }
+
+          const audioUrlEn = `${SUPABASE_URL}/storage/v1/object/public/nalsogat-audio/${storageObjectPath}`;
+
+          // 7. Uppdatera databasen i Supabase så att predikan blir live på /en/needleeye
+          if (amne && !hasAmneEn && meta.amne_namn_en) {
+            await sbPatch(`nalsogat_amnen?id=eq.${amne.id}`, {
+              namn_en: meta.amne_namn_en,
+            });
+          }
+
+          await sbPatch(`nalsogat_predikan_innehall?predikan_id=eq.${pred.id}`, {
+            audio_url_en: audioUrlEn,
+            outline_en: meta.outline_en,
+            ...(hasSvOutline ? {} : { outline: meta.outline_sv }),
+          });
+
+          await sbPatch(`nalsogat_predikningar?id=eq.${pred.id}`, {
+            slug_en: cleanSlugEn,
+            titel_en: meta.titel_en,
+            tema_en: meta.tema_en || null,
+            beskrivning_en: meta.beskrivning_en || null,
+            oversatt_till_engelska: true,
+          });
+
+          console.log(`Klart! Engelsk predikan publicerad: /en/needleeye/${cleanSlugEn}`);
+          EOF
