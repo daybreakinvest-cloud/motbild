@@ -199,7 +199,7 @@ export default async function handler(req: any, res: any) {
       if (!studentRow) {
         const { data: insertedRow } = await supabase
           .from('studion_studenter')
-          .insert({ id: userId, namn: fullName })
+          .insert({ id: userId, namn: fullName, epost: cleanEmail })
           .select('namn, elevnummer')
           .maybeSingle();
         studentRow = insertedRow;
