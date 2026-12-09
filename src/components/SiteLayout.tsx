@@ -49,7 +49,7 @@ const PAGE_SEO: Record<string, { title: string; description: string }> = {
       "En öppen, kostnadsfri bibelskola utan låst läroplan – systematiska ljudlektioner genom Nya testamentets brev.",
   },
   "/en/studio": {
-    title: "The Studio Bible School | Motbild",
+    title: "Studion Bible School | Motbild",
     description:
       "An open Bible school at no cost without a locked curriculum—systematic audio lessons through the New Testament epistles.",
   },
