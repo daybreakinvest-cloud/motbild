@@ -135,7 +135,7 @@ function ArtiklarIndexPage() {
             Texterna vill utmana läsaren att se bortom motiverat tänkande som hindrar Skriftens egen röst. Nederst kan du betygsätta undersökningen (1-5) och lämna ett kort omdöme om dess sakliga kvalitet.
           </p>
           <p>
-            Varje artikel kräver tiotals timmars forsknings- och skrivarbete och produceras helt oberoende. Vill du stödja fortsatt fördjupning och publicering finns möjlighet till ett personligt bidrag i anslutning till artikeln.
+            Varje artikel produceras oberoende och kräver omfattande forskning och skrivande. Vill du stödja fortsatt fördjupning och publicering finns möjlighet till ett personligt bidrag i anslutning till varje artikel.
           </p>
         </div>
 
