@@ -43,18 +43,12 @@ const LEFT_CARDS: InfoCard[] = [
     ],
   },
   {
-    label: "PERSONAL STUDY ROOM",
+    label: "PERSONAL STUDIO",
     heading: "Guaranteed security, privacy & peace of mind",
     paragraphs: [
       "By signing in via Google or email and password, you gain a private and intimate digital study room. There you can check off completed lessons and keep track of your own study progress, completely protected.",
       "The first lesson in each epistle is open and searchable on Google—the rest require signing in.",
-    ],
-  },
-  {
-    label: "FUNDING",
-    heading: "Give from the heart",
-    paragraphs: [
-      "The lessons are produced independently, without a paywall. Take the opportunity to make a personal contribution in connection with each lesson. This helps us produce new material.",
+      "New lessons are published continuously in the category tree below.",
     ],
   },
 ];
@@ -76,8 +70,11 @@ const RIGHT_CARDS: InfoCard[] = [
     ],
   },
   {
-    label: "SERIES & LESSONS",
-    paragraphs: ["New lessons are published continuously in the category tree below."],
+    label: "FUNDING",
+    heading: "Give from the heart",
+    paragraphs: [
+      "The lessons are produced independently, without a paywall. Take the opportunity to make a personal contribution in connection with each lesson. This helps us produce new material.",
+    ],
   },
 ];
 
@@ -422,7 +419,7 @@ function EnglishStudioIndexPage() {
         </div>
       </section>
 
-      {/* 2. INTRO TEXT & THE SIX CARDS */}
+      {/* 2. INTRO TEXT & THE CARDS */}
       <section className="py-16 md:py-20 px-6 max-w-6xl mx-auto font-serif space-y-14">
         <div className="max-w-3xl mx-auto text-center space-y-5 text-base sm:text-lg leading-relaxed text-[#090023]">
           <p>
@@ -433,7 +430,7 @@ function EnglishStudioIndexPage() {
           </p>
         </div>
 
-        {/* The 6 cards in two columns responsive to content height */}
+        {/* The cards in two columns adapted to content height */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div className="space-y-6">{LEFT_CARDS.map(renderInfoCard)}</div>
           <div className="space-y-6">{RIGHT_CARDS.map(renderInfoCard)}</div>
