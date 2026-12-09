@@ -132,7 +132,7 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ success: true });
     }
 
-    // 3. STUDIO BIBLE SCHOOL REGISTRATION (ENGLISH)
+    // 3. STUDION BIBLE SCHOOL REGISTRATION (ENGLISH)
     if (typ === 'STUDION_REGISTRERING') {
       const supabaseUrl =
         process.env.VITE_SUPABASE_URL || 'https://mcglpgfmyqscmemeszgd.supabase.co';
@@ -149,7 +149,7 @@ export default async function handler(req: any, res: any) {
       const cleanEmail = String(data?.epost || '').trim().toLowerCase();
       const password = String(data?.losenord || '');
       const targetRedirect =
-        String(data?.redirectTo || '').trim() || 'https://www.motbild.se/en/studio';
+        String(data?.redirectTo || '').trim() || 'https://www.motbild.se/en/studion';
 
       if (!cleanFornamn || !cleanEmail || password.length < 6) {
         return res.status(400).json({
@@ -225,7 +225,7 @@ export default async function handler(req: any, res: any) {
           'accept': 'application/json',
         },
         body: JSON.stringify({
-          sender: { name: 'Motbild Studio', email: 'support@motbild.se' },
+          sender: { name: 'Motbild Studion', email: 'support@motbild.se' },
           to: [{ email: cleanEmail, name: fullName }],
           subject: `Welcome to Studion Bible School, ${cleanFornamn} – confirm your account (Student No. ${elevnummer})`,
           htmlContent: `
@@ -239,7 +239,7 @@ export default async function handler(req: any, res: any) {
                   Confirm your account and go to your studio
                 </a>
               </p>
-              <p>The next time you visit The Studio, you can simply sign in with either your email address and password or with Google.</p>
+              <p>The next time you visit Studion, you can simply sign in with either your email address and password or with Google.</p>
               <p>Warmly welcome—we’ll see you inside!</p>
               <p style="margin-top: 24px;">
                 All the best,<br/>
@@ -273,7 +273,7 @@ export default async function handler(req: any, res: any) {
           subject: `🎓 Ny elev i Studion (EN): ${fullName} (Elevnr ${elevnummer})`,
           htmlContent: `
             <div style="font-family: sans-serif; color: #090023;">
-              <h3>Ny elev har skrivit in sig i The Studio (Engelska sidan)</h3>
+              <h3>Ny elev har skrivit in sig i Studion (Engelska sidan)</h3>
               <p><strong>Namn:</strong> ${safeFullName}</p>
               <p><strong>Elevnummer:</strong> ${elevnummer}</p>
               <p><strong>E-post:</strong> ${safeEmail}</p>
