@@ -34,7 +34,7 @@ export function StudionAuthCard({
   function getTargetRedirect() {
     if (redirectTo) return redirectTo;
     if (typeof window === "undefined") return "";
-    return `${window.location.origin}${isEn ? "/en/studio" : "/studion"}`;
+    return `${window.location.origin}${isEn ? "/en/studion" : "/studion"}`;
   }
 
   async function handleGoogleLogin() {
