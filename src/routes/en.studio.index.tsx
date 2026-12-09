@@ -408,7 +408,7 @@ function EnglishStudioIndexPage() {
       <section className="bg-[#090023] text-[#F9F8F5] py-20 md:py-24 px-6 border-b border-white/10 font-serif text-center">
         <div className="max-w-4xl mx-auto space-y-5">
           <div className="inline-block px-4 py-1.5 rounded-full border border-white/20 text-xs uppercase tracking-widest text-[#F9F8F5]">
-            THE STUDIO BIBLE SCHOOL
+            STUDION BIBLE SCHOOL
           </div>
           <h1 className="text-4xl sm:text-4xl md:text-5xl font-bold leading-tight text-[#F9F8F5]">
             Let Scripture shape your mind—not confirm your prejudices
