@@ -54,7 +54,7 @@ const LEFT_CARDS: InfoCard[] = [
     label: "FUNDING",
     heading: "Give from the heart",
     paragraphs: [
-      "The lessons are produced independently, ad-free, without a paywall. Take the opportunity to make a personal contribution in connection with each lesson.",
+      "The lessons are produced independently, without a paywall. Take the opportunity to make a personal contribution in connection with each lesson. This helps us produce new material.",
     ],
   },
 ];
