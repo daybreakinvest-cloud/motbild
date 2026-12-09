@@ -96,7 +96,7 @@ function NalsogatIndexPage() {
       <section className="py-12 md:py-16 px-6 max-w-6xl mx-auto font-serif space-y-12">
         <div className="bg-white border border-black/10 rounded-2xl p-7 sm:p-8 shadow-xs text-base text-[#090023] leading-relaxed">
           <p>
-            Varje predikan i Nålsögat produceras oberoende, reklamfritt och utan betalvägg. Vill du stödja arbetet finns möjlighet till ett personligt bidrag i anslutning till varje predikan.
+            Varje predikan produceras oberoende, utan betalvägg. Ta tillfället att ge ett personligt bidrag i anslutning till varje predikan.
           </p>
         </div>
 
