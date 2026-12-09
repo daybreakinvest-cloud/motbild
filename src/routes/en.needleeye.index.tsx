@@ -102,7 +102,7 @@ function EnglishNeedleeyeIndexPage() {
       <section className="py-12 md:py-16 px-6 max-w-6xl mx-auto font-serif space-y-12">
         <div className="bg-white border border-black/10 rounded-2xl p-7 sm:p-8 shadow-xs text-base text-[#090023] leading-relaxed">
           <p>
-            Every sermon in Needleeye is produced independently, ad-free, and without a paywall. If you wish to support the work, you can make a personal contribution alongside each sermon.
+            Every sermon in Needleeye is produced independently, without a paywall. Take the opportunity to make a personal contribution alongside each sermon.
           </p>
         </div>
 
