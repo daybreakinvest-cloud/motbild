@@ -54,7 +54,7 @@ const VANSTER_KORT: InfoKort[] = [
     etikett: "FINANSIERING",
     rubrik: "Ge av hjärtat",
     stycken: [
-      "Varje lektion i Studion produceras oberoende, reklamfritt och utan betalvägg. Vill du stödja arbetet finns möjlighet till ett personligt bidrag i anslutning till varje lektion.",
+      "Lektionerna produceras oberoende, utan betalvägg. Ta tillfället att ge ett personligt bidrag i anslutning till varje lektion. Det hjäper oss att producera nytt material.",
     ],
   },
 ];
