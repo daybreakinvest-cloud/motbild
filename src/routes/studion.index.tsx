@@ -47,16 +47,8 @@ const VANSTER_KORT: InfoKort[] = [
     rubrik: "Garanterad säkerhet, integritet & trygghet",
     stycken: [
       "Med inloggning via Google eller e-post och lösenord får du ett privat och intimt digitalt studierum. Där kan du bocka av avklarade lektioner och hålla koll på din egen studieprocess, helt skyddat.",
-      "Första lektionen i varje brev är öppen och sökbar på Google – resten kräver inloggning."
-
+      "Första lektionen i varje brev är öppen och sökbar på Google – resten kräver inloggning.",
       "Nya lektioner publiceras löpande i kategoriträdet nedan.",
-    ],
-  },
-  {
-    etikett: "FINANSIERING",
-    rubrik: "Ge av hjärtat",
-    stycken: [
-      "Lektionerna produceras oberoende, utan betalvägg. Ta tillfället att ge ett personligt bidrag i anslutning till varje lektion. Det hjäper oss att producera nytt material.",
     ],
   },
 ];
@@ -78,6 +70,12 @@ const HOGER_KORT: InfoKort[] = [
     ],
   },
   {
+    etikett: "FINANSIERING",
+    rubrik: "Ge av hjärtat",
+    stycken: [
+      "Lektionerna produceras oberoende, utan betalvägg. Ta tillfället att ge ett personligt bidrag i anslutning till varje lektion. Det hjälper oss att producera nytt material.",
+    ],
+  },
 ];
 
 interface StudentProfile {
@@ -428,7 +426,7 @@ function StudionIndexPage() {
           </p>
         </div>
 
-        {/* De 6 korten i två kolumner anpassade efter innehållets höjd */}
+        {/* Korten i två kolumner anpassade efter innehållets höjd */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div className="space-y-6">{VANSTER_KORT.map(renderInfoKort)}</div>
           <div className="space-y-6">{HOGER_KORT.map(renderInfoKort)}</div>
