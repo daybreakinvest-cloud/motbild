@@ -306,7 +306,7 @@ function NalsogatSermonPage() {
                   Visa din uppskattning
                 </h3>
                 <p className="text-base text-[#090023] leading-relaxed">
-                  Varje predikan i Nålsögat produceras oberoende, reklamfritt och utan betalvägg. Vill du stödja arbetet finns möjlighet till ett personligt bidrag i anslutning till varje predikan.
+                  Varje predikan i Nålsögat produceras oberoende, utan betalvägg. Ta tillfället att ge ett personligt bidrag i anslutning till varje predikan.
                 </p>
               </div>
 
