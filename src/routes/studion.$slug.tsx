@@ -400,7 +400,7 @@ function StudionLessonPage() {
                   Visa din uppskattning
                 </h3>
                 <p className="text-base text-[#090023] leading-relaxed">
-                  Varje lektion i Studion produceras helt oberoende och utan betalvägg. En frivillig gåva hjälper oss att fortsätta undervisa.
+                  Lektionerna produceras helt oberoende, utan betalvägg. Ett personligt bidrag hjälper oss att fortsätta undervisa.
                 </p>
               </div>
 
