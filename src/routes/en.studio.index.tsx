@@ -46,7 +46,7 @@ const LEFT_CARDS: InfoCard[] = [
     label: "PERSONAL STUDY ROOM",
     heading: "Guaranteed security, privacy & peace of mind",
     paragraphs: [
-      "By signing in via Google or email and password, you gain a private and intimate digital study room where you can check off completed lessons and keep track of your own study progress, completely protected.",
+      "By signing in via Google or email and password, you gain a private and intimate digital study room. There you can check off completed lessons and keep track of your own study progress, completely protected.",
       "The first lesson in each epistle is open and searchable on Google—the rest require signing in.",
     ],
   },
@@ -54,7 +54,7 @@ const LEFT_CARDS: InfoCard[] = [
     label: "FUNDING",
     heading: "Give from the heart",
     paragraphs: [
-      "Every lesson is 100% ad-free and available at no cost without a paywall, with the option to offer voluntary donations.",
+      "Every lesson in the Studio is produced independently, ad-free, and without a paywall. If you wish to support the work, there is an opportunity to make a personal contribution in connection with each lesson.",
     ],
   },
 ];
