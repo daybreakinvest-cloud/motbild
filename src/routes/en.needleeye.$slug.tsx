@@ -323,7 +323,7 @@ function EnglishNeedleeyeSermonPage() {
                   Show your appreciation
                 </h3>
                 <p className="text-base text-[#090023] leading-relaxed">
-                  Every sermon in Needleeye is produced independently, ad-free, and without a paywall. If you wish to support the work, you can make a personal contribution alongside each sermon.
+                  Every sermon in Needleeye is produced independently, without a paywall. Take the opportunity to make a personal contribution alongside each sermon.
                 </p>
               </div>
 
