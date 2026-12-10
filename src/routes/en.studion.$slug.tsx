@@ -32,11 +32,11 @@ import {
 
 const STRIPE_PAYMENT_LINK = "https://donate.stripe.com/6oU4gs3IteFc2wf6hb9AA00";
 
-export const Route = createFileRoute("/en/studio/$slug")({
-  component: EnglishStudioLessonPage,
+export const Route = createFileRoute("/en/studion/$slug")({
+  component: EnglishStudionLessonPage,
 });
 
-function EnglishStudioLessonPage() {
+function EnglishStudionLessonPage() {
   const { slug } = Route.useParams();
   const [lesson, setLesson] = useState<StudionLektionRow | null>(null);
   const [allLessons, setAllLessons] = useState<StudionLektionRow[]>([]);
@@ -173,10 +173,10 @@ function EnglishStudioLessonPage() {
             This lesson does not exist or has not yet been published in English.
           </p>
           <Link
-            to="/en/studio"
+            to="/en/studion"
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#090023] hover:underline"
           >
-            <ArrowLeft className="size-4" /> BACK TO THE STUDIO
+            <ArrowLeft className="size-4" /> BACK TO STUDION
           </Link>
         </div>
       </SiteLayout>
@@ -209,10 +209,10 @@ function EnglishStudioLessonPage() {
       <div className="py-12 md:py-16 px-6 max-w-6xl mx-auto font-serif space-y-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
-            to="/en/studio"
+            to="/en/studion"
             className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#090023] hover:underline"
           >
-            <ArrowLeft className="size-4" /> BACK TO THE STUDIO
+            <ArrowLeft className="size-4" /> BACK TO STUDION
           </Link>
 
           <button
@@ -378,7 +378,7 @@ function EnglishStudioLessonPage() {
           <div className="pt-8 border-t border-black/10 flex flex-wrap items-center justify-between gap-4">
             {prevLesson ? (
               <Link
-                to="/en/studio/$slug"
+                to="/en/studion/$slug"
                 params={{ slug: prevLesson.slug_en! }}
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#090023] hover:underline"
               >
@@ -391,7 +391,7 @@ function EnglishStudioLessonPage() {
 
             {nextLesson && (
               <Link
-                to="/en/studio/$slug"
+                to="/en/studion/$slug"
                 params={{ slug: nextLesson.slug_en! }}
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#090023] hover:underline"
               >
@@ -418,7 +418,7 @@ function EnglishStudioLessonPage() {
 
               <div className="space-y-2">
                 <span className="text-xs font-bold uppercase tracking-widest text-[#090023] bg-[#f3f0ed] px-3 py-1 rounded-full inline-block">
-                  SUPPORT THE STUDIO
+                  SUPPORT STUDION
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold text-[#090023]">
                   Show your appreciation
