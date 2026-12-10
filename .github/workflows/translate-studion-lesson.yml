@@ -128,7 +128,7 @@ jobs:
                           {
                             text,
                             speechMetadata: {
-                              style: "calm, clear, warm, thoughtful Bible teaching",
+                              style: "energetic, passionate, prophetic preaching; confident, challenging and gently provocative in a positive, uplifting way; strong emphasis, varying pace and pitch, never monotone",
                             },
                           },
                         ],
@@ -230,7 +230,7 @@ jobs:
                       },
                     },
                     {
-                      text: `${contextNote}\n\nListen carefully to the full Swedish Bible lesson audio segment and translate all spoken content faithfully into clear, natural, publication-grade English spoken prose suitable for reading aloud. Preserve Biblical Unitarian theological precision (e.g., the Father as the only true God, non-pre-existent Christ) and exact Scripture references. Output ONLY the spoken English text—no headings, no commentary, no timestamps.`,
+                      text: `${contextNote}\n\nListen carefully to the full Swedish Bible lesson audio segment and translate all spoken content faithfully into clear, natural, energetic, passionate, prophetic preaching; confident, challenging and gently provocative in a positive, uplifting way; strong emphasis, varying pace and pitch, never monotone suitable for preaching. Preserve Biblical Unitarian theological precision (e.g., the Father as the only true God, non-pre-existent Christ) and exact Scripture references. Output ONLY the spoken English text—no headings, no commentary, no timestamps.`,
                     },
                   ],
                 },
