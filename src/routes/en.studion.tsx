@@ -1,9 +1,9 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/en/studio")({
-  component: EnglishStudioLayout,
+export const Route = createFileRoute("/en/studion")({
+  component: EnglishStudionLayout,
 });
 
-function EnglishStudioLayout() {
+function EnglishStudionLayout() {
   return <Outlet />;
 }
