@@ -162,7 +162,7 @@ export function StudionAuthCard({
         <h2 className="text-2xl sm:text-3xl font-bold text-[#090023]">
           {title ??
             (isEn
-              ? "Your study room in The Studio"
+              ? "Your study room in Studion"
               : "Ditt studierum i Studion")}
         </h2>
         <p className="text-base text-[#090023] leading-relaxed">
