@@ -326,7 +326,7 @@ jobs:
 
           const audioUrlEn = `${SUPABASE_URL}/storage/v1/object/public/studion-audio/${storageObjectPath}`;
 
-          // 7. Uppdatera databasen i Supabase så att lektionen direkt blir live på /en/studio
+          // 7. Uppdatera databasen i Supabase så att lektionen direkt blir live på /en/studion
           await sbPatch(`studion_lektion_innehall?lektion_id=eq.${lek.id}`, {
             audio_url_en: audioUrlEn,
             outline_en: meta.outline_en,
@@ -341,5 +341,5 @@ jobs:
             oversatt_till_engelska: true,
           });
 
-          console.log(`Klart! Engelsk lektion publicerad: /en/studio/${cleanSlugEn}`);
+          console.log(`Klart! Engelsk lektion publicerad: /en/studion/${cleanSlugEn}`);
           EOF
