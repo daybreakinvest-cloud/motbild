@@ -23,8 +23,8 @@ import {
   X,
 } from "lucide-react";
 
-export const Route = createFileRoute("/en/studio/")({
-  component: EnglishStudioIndexPage,
+export const Route = createFileRoute("/en/studion/")({
+  component: EnglishStudionIndexPage,
 });
 
 interface InfoCard {
@@ -38,7 +38,7 @@ const LEFT_CARDS: InfoCard[] = [
     label: "IDEA & ORIENTATION",
     heading: "A dynamic school at your own pace",
     paragraphs: [
-      "The Studio is an open Bible school without a locked curriculum or required course packages. Teaching systematically walks through the New Testament epistles with a focus on Christian faith and personal discipleship, set against a Biblical Unitarian background.",
+      "Studion is an open Bible school without a locked curriculum or required course packages. Teaching systematically walks through the New Testament epistles with a focus on Christian faith and personal discipleship, set against a Biblical Unitarian background.",
       "The goal is deeper study for anyone who has a genuine hunger and wants to commit themselves to Scripture.",
     ],
   },
@@ -83,7 +83,7 @@ interface StudentProfile {
   elevnummer: string | null;
 }
 
-function EnglishStudioIndexPage() {
+function EnglishStudionIndexPage() {
   const navigate = useNavigate();
   const [lessons, setLessons] = useState<StudionLektionRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -382,7 +382,7 @@ function EnglishStudioIndexPage() {
           </button>
         ) : (
           <Link
-            to="/en/studio/$slug"
+            to="/en/studion/$slug"
             params={{ slug: lek.slug_en ?? lek.slug }}
             className="block space-y-2 group"
           >
@@ -397,9 +397,9 @@ function EnglishStudioIndexPage() {
 
   const loginRedirectUrl =
     typeof window !== "undefined" && targetLessonSlug
-      ? `${window.location.origin}/en/studio/${targetLessonSlug}`
+      ? `${window.location.origin}/en/studion/${targetLessonSlug}`
       : typeof window !== "undefined"
-        ? `${window.location.origin}/en/studio`
+        ? `${window.location.origin}/en/studion`
         : "";
 
   return (
@@ -423,7 +423,7 @@ function EnglishStudioIndexPage() {
       <section className="py-16 md:py-20 px-6 max-w-6xl mx-auto font-serif space-y-14">
         <div className="max-w-3xl mx-auto text-center space-y-5 text-base sm:text-lg leading-relaxed text-[#090023]">
           <p>
-            The Studio exists for those who seek genuine depth. At its core, it is about discipleship and following Christ—approaching the texts with honesty before Scripture and remaining open to new perspectives and discoveries.
+            Studion exists for those who seek genuine depth. At its core, it is about discipleship and following Christ—approaching the texts with honesty before Scripture and remaining open to new perspectives and discoveries.
           </p>
           <p>
             Whoever listens with the heart gains a strong and deep understanding of Scripture that transforms the mind.
@@ -553,7 +553,7 @@ function EnglishStudioIndexPage() {
                 setShowLoginModal(false);
                 if (targetLessonSlug) {
                   navigate({
-                    to: "/en/studio/$slug",
+                    to: "/en/studion/$slug",
                     params: { slug: targetLessonSlug },
                   });
                 }
