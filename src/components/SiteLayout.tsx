@@ -48,7 +48,7 @@ const PAGE_SEO: Record<string, { title: string; description: string }> = {
     description:
       "En öppen, kostnadsfri bibelskola utan låst läroplan – systematiska ljudlektioner genom Nya testamentets brev.",
   },
-  "/en/studio": {
+  "/en/studion": {
     title: "Studion Bible School | Motbild",
     description:
       "An open Bible school at no cost without a locked curriculum—systematic audio lessons through the New Testament epistles.",
@@ -233,7 +233,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
       cleanPath.startsWith("/artiklar/") ||
       cleanPath.startsWith("/en/articles/") ||
       cleanPath.startsWith("/studion/") ||
-      cleanPath.startsWith("/en/studio/") ||
+      cleanPath.startsWith("/en/studion/") ||
       cleanPath.startsWith("/nalsogat/") ||
       cleanPath.startsWith("/en/needleeye/");
 
@@ -298,7 +298,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
               {isEnglish ? "Articles" : "Artiklar"}
             </Link>
             <Link
-              to={studioPath as "/"}
+              to={studionPath as "/"}
               className="hover:underline transition-colors [&.active]:font-bold"
             >
               {isEnglish ? "Studion" : "Studion"}
@@ -358,7 +358,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
             {isEnglish ? "Articles" : "Artiklar"}
           </Link>
           <Link
-            to={studioPath as "/"}
+            to={studionPath as "/"}
             onClick={() => setMobileMenuOpen(false)}
             className="block py-1 hover:underline text-[#F9F8F5]"
           >
@@ -392,7 +392,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
                 </Link>
               </p>
               <p>
-                <Link to={studioPath as "/"} className="text-[#F9F8F5] hover:underline">
+                <Link to={studionPath as "/"} className="text-[#F9F8F5] hover:underline">
                   {isEnglish ? "Studion" : "Studion"}
                 </Link>
               </p>
