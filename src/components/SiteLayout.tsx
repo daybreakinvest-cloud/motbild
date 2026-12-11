@@ -273,7 +273,7 @@ export function SiteLayout({ children, seoTitle, seoDescription }: SiteLayoutPro
 
   const homePath = isEnglish ? "/en" : "/";
   const articlesPath = isEnglish ? "/en/articles" : "/artiklar";
-  const studioPath = isEnglish ? "/en/studion" : "/studion";
+  const studionPath = isEnglish ? "/en/studion" : "/studion";
   const needleeyePath = isEnglish ? "/en/needleeye" : "/nalsogat";
 
   return (
