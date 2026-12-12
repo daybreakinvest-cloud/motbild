@@ -28,7 +28,7 @@ function OmOssPage() {
          <div className="flex flex-col items-center gap-4 mx-auto">
             <div className="size-72 sm:size-96 rounded-full bg-white overflow-hidden shrink-0">
               <img
-                src="/peter_abramsgard_portrattbild.png"
+                src="/gruppbild.png"
                 alt="Peter Abramsgård"
                 className="w-full h-full object-contain"
               />
